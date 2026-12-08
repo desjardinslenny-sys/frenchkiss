@@ -1,0 +1,107 @@
+FRENCH KISS 0.6.0 (anciennement Allô CD)
+L'add-on de la guilde French Kiss, pour WoW Forever. Trois sections, en
+onglets en bas de la fenêtre comme la fiche de personnage :
+- FRENCH KISS : calendrier des raids avec inscriptions, alertes
+  d'inactivité, membres en ligne ;
+- ÉCONOMIE : recharges d'arcanite et de tamis à sel de tous tes persos
+  (appel téléphonique quand c'est prêt), prix de l'HV, gains par mois, minage ;
+- PVP > ALTERAC : réputation par BG, marques à rendre, chronos des bases.
+
+INSTALLATION (ET PASSAGE D'ALLÔ CD À FRENCH KISS)
+1. Quitte le jeu.
+2. Dans World of Warcraft\_forever_\Interface\AddOns\ :
+   supprime l'ancien dossier AlloCD, puis copie le dossier FrenchKiss.
+   Le fichier doit se trouver ici : ...\Interface\AddOns\FrenchKiss\FrenchKiss.toc
+3. Pour garder tes timers, prix et historique d'Alterac : dans
+   World of Warcraft\_forever_\WTF\Account\<TON COMPTE>\SavedVariables\
+   renomme AlloCD.lua en FrenchKiss.lua (jeu fermé). L'add-on reprend tout.
+4. Lance le jeu et vérifie que « French Kiss » est coché dans les add-ons.
+
+IMPORTANT POUR LE CALENDRIER
+Les événements et les inscriptions passent d'un joueur à l'autre par des
+messages d'add-on : chaque membre qui veut voir le calendrier ou s'inscrire
+doit avoir French Kiss installé. Les événements sont gardés sur ton PC et
+redemandés aux membres en ligne à chaque connexion.
+
+LA FENÊTRE (/fk, ou clic sur le bouton de la minicarte)
+Style des fenêtres du jeu : portrait avec la médaille French Kiss, onglets
+en bas pour les sections, onglets en haut pour les parties.
+
+--- FRENCH KISS > CALENDRIER ---
+- À gauche, les sorties à venir : date, raid, nombre d'inscrits.
+  Un point d'exclamation jaune = tu n'as pas encore répondu.
+- À droite, le détail : date, organisateur, note, ta réponse et la liste
+  des inscrits (icône de rôle, nom à la couleur de la classe).
+- S'inscrire : boutons Inscrit / Peut-être / Absent. Ta classe et ta spé
+  sont lues dans tes talents (l'arbre où tu as le plus de points, ex.
+  « Protection (5/0/46) »), et le rôle en découle. Les trois icônes de rôle
+  te laissent le changer (ex. druide farouche en dégâts) ; ton choix est
+  gardé pour cette spé.
+- Chef de guilde et officiers : « Nouvel événement », « Modifier »,
+  « Supprimer » (Maj + clic). Titre (les flèches proposent les raids du jeu),
+  raid 10, 20 ou 40, date, heure, note.
+- Par défaut, les rangs 0 (chef) et 1 (officiers) gèrent le calendrier.
+  Le chef de guilde peut changer ça : /fk officiers 2 (rangs 0 à 2).
+- Bouton ↻ en haut de la liste : redemander tout le calendrier.
+
+--- FRENCH KISS > ALERTES ---
+Un membre hors ligne depuis plus de 3 jours (réglable avec les flèches)
+apparaît ici avec sa dernière connexion, son rang et son niveau.
+« Vu » : marque l'alerte comme lue. Quand il revient, l'alerte passe en
+« de retour » pendant 3 jours. Les officiers reçoivent aussi un message
+dans le chat à la connexion (case à cocher). Le nombre d'alertes non lues
+s'affiche sur l'onglet.
+
+--- FRENCH KISS > MEMBRES ---
+Message du jour, ton rang, membres en ligne (niveau, zone).
+
+--- ÉCONOMIE ---
+Recharges : un rang par perso du compte, temps restant, barre de
+progression, matériaux en sac + banque. Coche verte = prêt à crafter.
+Case « Appel pour tous les persos » en haut à droite.
+Gains : prix des 5 objets (clic pour saisir, clic droit pour effacer),
+marge par craft, gains par mois selon ta régularité.
+Minage : valeur des minerais, pierres et gemmes de tous tes persos, butin
+de la session et depuis la dernière remise à zéro, scan auto à l'HV.
+
+--- PVP > ALTERAC ---
+Réputation : niveau et barre (la partie claire = ce que tes marques
+rapportent), ce BG ou le dernier, moyenne par BG et par heure, BG restants
+avant Exalté, marques et barème (relevé tout seul à ta première remise),
+derniers BG.
+Bases : renforts des généraux, « À défendre » et « On attaque » avec un
+chrono de 5 min par base, alerte 1 min avant de perdre une des nôtres.
+Overlay : petit cadre des chronos pendant le BG (glisse son titre).
+« Aperçu en BG » : 45 s de chronos fictifs pour le placer.
+
+LE BOUTON DE LA MINICARTE
+Format LibDataBroker + LibDBIcon (bouton LibDBIcon10_FrenchKiss), rangé par
+MinimapButtonButton, MBB, SexyMap, ElvUI, ButtonBin, Titan Panel...
+Clic : fenêtre · Clic droit : calendrier · Glisser : déplacer.
+Infobulle : prochaine sortie, alertes, recharges.
+
+L'APPEL
+Boîte de dialogue « Appel entrant » + sonnerie toutes les 3 s, 6 fois max.
+Décrocher : arrête. Plus tard : rappel dans 15 min.
+
+COMMANDES (/fk, /frenchkiss ; /allo marche encore)
+/fk                        ouvre la fenêtre
+/fk calendrier · alertes · membres · eco · pvp · bases
+/fk synchro                redemande tout le calendrier
+/fk officiers <rang>       rangs qui gèrent le calendrier (chef de guilde)
+/fk test                   simule un appel
+/fk scan                   scanne les prix (hôtel des ventes ouvert)
+/fk prix arcanite 24,5     prix manuel (arcanite, cristal, thorium, raffine, sel)
+/fk son telephone|ready|alerte · /fk sonneries 6 · /fk rappel 15
+/fk combat on|off · /fk rerolls on|off · /fk minimap · /fk autoscan on|off
+/fk minage reset           remet le compteur de minage à zéro
+/fk overlay on|off · /fk apercu · /fk marques 3 250 · /fk alterac reset
+/fk oublier <nom> · /fk reset · /fk diag · /fk debug
+
+LOGO
+Médaille d'or gravée des lèvres de French Kiss. Après la mise à jour, relance
+complètement le jeu : un /reload ne charge pas les nouvelles textures.
+
+BIBLIOTHÈQUES INCLUSES (dossier Libs)
+LibStub (domaine public), CallbackHandler-1.0 (Ace3, licence BSD),
+LibDataBroker-1.1 (domaine public), LibDBIcon-1.0 v57 (GPLv2 ou plus).

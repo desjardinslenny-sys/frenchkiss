@@ -1,0 +1,80 @@
+<p align="center"><img src="assets/frenchkiss-logo.png" alt="Logo French Kiss" width="160"></p>
+
+# French Kiss
+
+L'add-on de la guilde **French Kiss** pour **World of Warcraft : Forever** (interface 16001).
+Anciennement *Allô CD*.
+
+## Fonctionnalités
+
+**French Kiss (guilde)**
+- **Calendrier des raids** 10, 20 et 40 : le chef de guilde et les officiers créent les sorties, chaque membre s'inscrit en jeu (Inscrit, Peut-être, Absent) avec sa classe, sa spé (lue dans ses talents) et son rôle. Synchronisé entre les membres qui ont l'add-on, sans Discord.
+- **Alertes d'inactivité** : les membres absents depuis plus de 3 jours (seuil réglable) arrivent sur une page dédiée ; les officiers sont prévenus dans le chat.
+- **Membres** : message du jour et membres en ligne.
+
+**Économie**
+- Recharges d'arcanite et de tamis à sel de **tous les persos du compte**, avec un **appel téléphonique** quand c'est prêt.
+- Prix de l'hôtel des ventes, gains estimés par mois.
+- Valeur du minage (minerais, pierres, gemmes) et du butin récolté.
+
+**PvP > Alterac**
+- Réputation par BG (en cours, dernier, moyenne, par heure), BG restants avant Exalté, marques à rendre.
+- Chronos des tours, fortins et cimetières (5 min sur Forever), renforts des généraux, alerte avant la perte d'une base, overlay pendant le BG.
+
+## Installation
+
+1. Quitte le jeu.
+2. Télécharge le dépôt (bouton **Code > Download ZIP**), décompresse-le et renomme le dossier en **`FrenchKiss`**.
+3. Copie-le dans `World of Warcraft\_forever_\Interface\AddOns\`
+   (le fichier doit être ici : `...\Interface\AddOns\FrenchKiss\FrenchKiss.toc`).
+4. Ancien utilisateur d'Allô CD : supprime le dossier `AlloCD`, puis renomme
+   `WTF\Account\<compte>\SavedVariables\AlloCD.lua` en `FrenchKiss.lua` pour garder tes données.
+5. Lance le jeu et coche « French Kiss » dans la liste des add-ons.
+
+Pour le calendrier, **chaque membre doit avoir l'add-on** : les événements et les inscriptions passent par les messages d'add-on de la guilde.
+
+## Commandes
+
+| Commande | Effet |
+|---|---|
+| `/fk` | ouvre la fenêtre |
+| `/fk calendrier` · `alertes` · `membres` | section French Kiss |
+| `/fk eco` · `/fk pvp` · `/fk bases` | sections Économie et PvP |
+| `/fk synchro` | redemande tout le calendrier |
+| `/fk officiers <rang>` | rangs qui gèrent le calendrier (chef de guilde) |
+| `/fk test` | simule un appel |
+| `/fk scan` | scanne les prix (hôtel des ventes ouvert) |
+| `/fk aide` | toutes les commandes |
+
+Le détail complet est dans [LISEZMOI.txt](LISEZMOI.txt) et l'historique dans [CHANGELOG.md](CHANGELOG.md).
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `FrenchKiss.toc` | déclaration de l'add-on pour le jeu |
+| `Core.lua` | données du compte, recharges, matériaux, commandes |
+| `Widgets.lua` | éléments d'interface au style de WoW (modèles de Blizzard) |
+| `UI.lua` | fenêtre principale, onglets, pied |
+| `PanelGuild.lua` · `PanelEconomy.lua` · `PanelPvP.lua` | les pages de chaque section |
+| `Calendar.lua` · `Comm.lua` | calendrier et messages d'add-on entre membres |
+| `Guild.lua` | liste de guilde, droits des officiers, alertes d'inactivité |
+| `Market.lua` | prix de l'hôtel des ventes, gains, minage |
+| `PvP.lua` · `Overlay.lua` | Vallée d'Alterac : réputation, bases, overlay |
+| `Call.lua` | fenêtre d'appel et sonnerie |
+| `Minimap.lua` | bouton de minicarte (LibDataBroker + LibDBIcon) |
+| `Textures/` · `Sounds/` | logo, icône, sonnerie |
+| `assets/` | logo en grand (PNG, SVG) |
+| `tools/` | outils de vérification du code Lua (Python) |
+
+## Vérifier le code
+
+Sans interpréteur Lua, `tools/luaparse51.py` analyse la syntaxe Lua 5.1 et liste les noms globaux utilisés :
+
+```
+python3 tools/luaparse51.py *.lua
+```
+
+## Bibliothèques incluses
+
+LibStub (domaine public), CallbackHandler-1.0 (Ace3, BSD), LibDataBroker-1.1 (domaine public), LibDBIcon-1.0 v57 (GPLv2 ou plus).
