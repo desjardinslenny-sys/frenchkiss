@@ -11,6 +11,7 @@
 ]]
 
 local ADDON_NAME, ns = ...
+local L = ns.L
 ns.name = ADDON_NAME
 
 local floor, max, min, abs = math.floor, math.max, math.min, math.abs
@@ -26,20 +27,20 @@ ns.ICON = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Textures\\Icon"   -- même d
 -- Objets et recharges suivis
 ---------------------------------------------------------------------------
 ns.ITEMS = {
-  arcaniteBar   = { id = 12360, name = "Barre d'arcanite" },
-  arcaneCrystal = { id = 12363, name = "Cristal arcanique" },
-  thoriumBar    = { id = 12359, name = "Barre de thorium" },
-  refinedSalt   = { id = 15409, name = "Sel de Fonderoc raffiné" },
-  deeprockSalt  = { id = 8150,  name = "Sel de Fonderoc" },
+  arcaniteBar   = { id = 12360, name = L["Barre d'arcanite"] },
+  arcaneCrystal = { id = 12363, name = L["Cristal arcanique"] },
+  thoriumBar    = { id = 12359, name = L["Barre de thorium"] },
+  refinedSalt   = { id = 15409, name = L["Sel de Fonderoc raffiné"] },
+  deeprockSalt  = { id = 8150,  name = L["Sel de Fonderoc"] },
 }
 ns.ITEM_ORDER = { "arcaniteBar", "arcaneCrystal", "thoriumBar", "refinedSalt", "deeprockSalt" }
 
 -- "fallback" : durée utilisée tant que le jeu ne l'a pas donnée
 ns.TRACKED = {
   arcanite = {
-    name = "Transmutation d'arcanite",
+    name = L["Transmutation d'arcanite"],
     short = "Arcanite",
-    done = "lancée",
+    done = L["lancée"],
     spellID = 17187,
     profession = 171,                 -- Alchimie
     recipe = true,                    -- visible dans la fenêtre de métier
@@ -48,9 +49,9 @@ ns.TRACKED = {
     fallback = 47 * 3600,             -- 47 h sur Forever (48 h sur Classic Era)
   },
   salt = {
-    name = "Tamis à sel",
-    short = "Tamis à sel",
-    done = "utilisé",
+    name = L["Tamis à sel"],
+    short = L["Tamis à sel"],
+    done = L["utilisé"],
     spellID = 19566,                  -- sort déclenché par l'objet
     itemID = 15846,
     profession = 165,                 -- Travail du cuir
@@ -65,51 +66,51 @@ ns.ORDER = { "arcanite", "salt" }
 -- Le nom affiché vient du jeu (donc dans la langue du client) ; ceux-ci servent
 -- seulement tant que le jeu n'a pas encore chargé l'objet.
 ns.MINING_CATS = {
-  ore   = "Minerais",
-  rare  = "Matériaux rares",
-  stone = "Pierres",
-  gem   = "Gemmes",
+  ore   = L["Minerais"],
+  rare  = L["Matériaux rares"],
+  stone = L["Pierres"],
+  gem   = L["Gemmes"],
 }
 ns.MINING = {
-  { id = 2770,   cat = "ore",   name = "Minerai de cuivre" },
-  { id = 2771,   cat = "ore",   name = "Minerai d'étain" },
-  { id = 2775,   cat = "ore",   name = "Minerai d'argent" },
-  { id = 2772,   cat = "ore",   name = "Minerai de fer" },
-  { id = 2776,   cat = "ore",   name = "Minerai d'or" },
-  { id = 3858,   cat = "ore",   name = "Minerai de mithril" },
-  { id = 7911,   cat = "ore",   name = "Minerai de vrai-argent" },
-  { id = 11370,  cat = "ore",   name = "Minerai de sombrefer" },
-  { id = 10620,  cat = "ore",   name = "Minerai de thorium" },
-  { id = 248815, cat = "ore",   name = "Minerai de thorium lourd" },   -- Forever
+  { id = 2770,   cat = "ore",   name = L["Minerai de cuivre"] },
+  { id = 2771,   cat = "ore",   name = L["Minerai d'étain"] },
+  { id = 2775,   cat = "ore",   name = L["Minerai d'argent"] },
+  { id = 2772,   cat = "ore",   name = L["Minerai de fer"] },
+  { id = 2776,   cat = "ore",   name = L["Minerai d'or"] },
+  { id = 3858,   cat = "ore",   name = L["Minerai de mithril"] },
+  { id = 7911,   cat = "ore",   name = L["Minerai de vrai-argent"] },
+  { id = 11370,  cat = "ore",   name = L["Minerai de sombrefer"] },
+  { id = 10620,  cat = "ore",   name = L["Minerai de thorium"] },
+  { id = 248815, cat = "ore",   name = L["Minerai de thorium lourd"] },   -- Forever
   { id = 249391, cat = "rare",  name = "Pyrite" },                     -- Forever
   { id = 249425, cat = "rare",  name = "Bauxite" },                    -- Forever
-  { id = 249426, cat = "rare",  name = "Pechblende" },                 -- Forever
-  { id = 2835,   cat = "stone", name = "Pierre brute" },
-  { id = 2836,   cat = "stone", name = "Pierre grossière" },
-  { id = 2838,   cat = "stone", name = "Pierre lourde" },
-  { id = 7912,   cat = "stone", name = "Pierre solide" },
-  { id = 12365,  cat = "stone", name = "Pierre dense" },
+  { id = 249426, cat = "rare",  name = L["Pechblende"] },                 -- Forever
+  { id = 2835,   cat = "stone", name = L["Pierre brute"] },
+  { id = 2836,   cat = "stone", name = L["Pierre grossière"] },
+  { id = 2838,   cat = "stone", name = L["Pierre lourde"] },
+  { id = 7912,   cat = "stone", name = L["Pierre solide"] },
+  { id = 12365,  cat = "stone", name = L["Pierre dense"] },
   { id = 774,    cat = "gem",   name = "Malachite" },
-  { id = 818,    cat = "gem",   name = "Œil de tigre" },
-  { id = 1210,   cat = "gem",   name = "Ombre-gemme" },
-  { id = 1206,   cat = "gem",   name = "Agate mousse" },
-  { id = 1705,   cat = "gem",   name = "Pierre de lune inférieure" },
+  { id = 818,    cat = "gem",   name = L["Œil de tigre"] },
+  { id = 1210,   cat = "gem",   name = L["Ombre-gemme"] },
+  { id = 1206,   cat = "gem",   name = L["Agate mousse"] },
+  { id = 1705,   cat = "gem",   name = L["Pierre de lune inférieure"] },
   { id = 1529,   cat = "gem",   name = "Jade" },
   { id = 3864,   cat = "gem",   name = "Citrine" },
-  { id = 7909,   cat = "gem",   name = "Aigue-marine" },
-  { id = 7910,   cat = "gem",   name = "Rubis étoilé" },
-  { id = 9262,   cat = "gem",   name = "Vitriol noir" },
-  { id = 11382,  cat = "gem",   name = "Sang de la montagne" },
-  { id = 11754,  cat = "gem",   name = "Diamant noir" },
-  { id = 12361,  cat = "gem",   name = "Saphir bleu" },
-  { id = 12799,  cat = "gem",   name = "Grande opale" },
-  { id = 12364,  cat = "gem",   name = "Émeraude énorme" },
-  { id = 12800,  cat = "gem",   name = "Diamant d'Azeroth" },
-  { id = 12363,  cat = "gem",   name = "Cristal arcanique" },
-  { id = 248819, cat = "gem",   name = "Cristal gangrené" },           -- Forever
+  { id = 7909,   cat = "gem",   name = L["Aigue-marine"] },
+  { id = 7910,   cat = "gem",   name = L["Rubis étoilé"] },
+  { id = 9262,   cat = "gem",   name = L["Vitriol noir"] },
+  { id = 11382,  cat = "gem",   name = L["Sang de la montagne"] },
+  { id = 11754,  cat = "gem",   name = L["Diamant noir"] },
+  { id = 12361,  cat = "gem",   name = L["Saphir bleu"] },
+  { id = 12799,  cat = "gem",   name = L["Grande opale"] },
+  { id = 12364,  cat = "gem",   name = L["Émeraude énorme"] },
+  { id = 12800,  cat = "gem",   name = L["Diamant d'Azeroth"] },
+  { id = 12363,  cat = "gem",   name = L["Cristal arcanique"] },
+  { id = 248819, cat = "gem",   name = L["Cristal gangrené"] },           -- Forever
   { id = 248820, cat = "gem",   name = "Torbernite" },                 -- Forever
-  { id = 22202,  cat = "gem",   name = "Petit éclat d'obsidienne" },
-  { id = 22203,  cat = "gem",   name = "Grand éclat d'obsidienne" },
+  { id = 22202,  cat = "gem",   name = L["Petit éclat d'obsidienne"] },
+  { id = 22203,  cat = "gem",   name = L["Grand éclat d'obsidienne"] },
 }
 ns.MINING_SET = {}
 for _, item in ipairs(ns.MINING) do ns.MINING_SET[item.id] = item end
@@ -258,7 +259,7 @@ end
 -- Nom de l'objet tel que le jeu l'affiche (langue du client), sinon le nom de secours
 function ns.ItemName(itemID, fallback)
   local name = (C_Item and SafeCall(C_Item.GetItemNameByID, itemID)) or SafeCall(GetItemInfo, itemID)
-  return name or fallback or ("objet " .. itemID)
+  return name or fallback or (L["objet "] .. itemID)
 end
 
 function ns.RequestItemData(itemID)
@@ -276,15 +277,15 @@ end
 ---------------------------------------------------------------------------
 -- Mise en forme (en français)
 ---------------------------------------------------------------------------
-local WEEKDAYS = { "dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi" }
+local WEEKDAYS = { L["dimanche"], L["lundi"], L["mardi"], L["mercredi"], L["jeudi"], L["vendredi"], L["samedi"] }
 
 function ns.FormatDuration(sec)
   sec = max(0, floor(sec))
   local d = floor(sec / 86400)
   local h = floor((sec % 86400) / 3600)
   local m = floor((sec % 3600) / 60)
-  if d > 0 then return format("%d j %d h", d, h) end
-  if h > 0 then return format("%d h %02d", h, m) end
+  if d > 0 then return format(L["%d j %d h"], d, h) end
+  if h > 0 then return format(L["%d h %02d"], h, m) end
   return format("%d min", max(m, 1))
 end
 
@@ -292,29 +293,32 @@ function ns.FormatWhen(epoch)
   local day = date("%Y%m%d", epoch)
   local label
   if day == date("%Y%m%d") then
-    label = "aujourd'hui"
+    label = L["aujourd'hui"]
   elseif day == date("%Y%m%d", time() + 86400) then
-    label = "demain"
+    label = L["demain"]
   else
     label = WEEKDAYS[tonumber(date("%w", epoch)) + 1]
   end
-  return label .. " à " .. date("%Hh%M", epoch)
+  return label .. L[" à "] .. date(L["%Hh%M"], epoch)
 end
 
 function ns.FormatAgo(epoch)
-  if not epoch then return "jamais" end
+  if not epoch then return L["jamais"] end
   local d = time() - epoch
-  if d < 90 then return "à l'instant" end
-  return "il y a " .. ns.FormatDuration(d)
+  if d < 90 then return L["à l'instant"] end
+  return format(L["il y a %s"], ns.FormatDuration(d))
 end
 
 function ns.Decimal(x, digits)
-  return (format("%." .. (digits or 1) .. "f", x):gsub("%.", ","))
+  local s = format("%." .. (digits or 1) .. "f", x)
+  if ns.IS_FR then s = s:gsub("%.", ",") end -- virgule décimale en français
+  return s
 end
 
 local function Thousands(n)
-  local s = tostring(n):reverse():gsub("(%d%d%d)", "%1 "):reverse()
-  return (s:gsub("^ ", ""))
+  local sep = ns.IS_FR and " " or "," -- 42 000 en français, 42,000 en anglais
+  local s = tostring(n):reverse():gsub("(%d%d%d)", "%1" .. sep):reverse()
+  return (s:gsub("^[ ,]", ""))
 end
 ns.Thousands = Thousands
 
@@ -329,14 +333,14 @@ function ns.FormatMoney(copper, short)
   local str
   if g > 0 then
     if s == 0 or (short and g >= 10) then
-      str = Thousands(g) .. " po"
+      str = Thousands(g) .. L[" po"]
     else
-      str = format("%s po %d pa", Thousands(g), s)
+      str = format(L["%s po %d pa"], Thousands(g), s)
     end
   elseif s > 0 then
-    str = (c == 0 or short) and format("%d pa", s) or format("%d pa %d pc", s, c)
+    str = (c == 0 or short) and format(L["%d pa"], s) or format(L["%d pa %d pc"], s, c)
   else
-    str = format("%d pc", c)
+    str = format(L["%d pc"], c)
   end
   return (neg and "-" or "") .. str
 end
@@ -632,7 +636,7 @@ end
 local function OnSpellcastSucceeded(unit, _, spellID)
   if unit ~= "player" or spellID == nil or IsSecret(spellID) then return end
   if db.settings.debug then
-    print(ns.PREFIX, format("sort lancé : %s (ID %s)", SpellName(spellID) or "?", tostring(spellID)))
+    print(ns.PREFIX, format(L["sort lancé : %s (ID %s)"], SpellName(spellID) or "?", tostring(spellID)))
   end
   local key = SPELL_TO_KEY[spellID]
   if not key then return end
@@ -645,7 +649,7 @@ local function OnSpellcastSucceeded(unit, _, spellID)
   C_Timer.After(2.5, function()
     local e = charDB.cds[key]
     if e and e.endsAt and e.endsAt > time() then
-      print(ns.PREFIX, format("%s %s : je t'appelle %s (dans %s).",
+      print(ns.PREFIX, format(L["%s %s : je t'appelle %s (dans %s)."],
         def.name, def.done, ns.FormatWhen(e.endsAt), ns.FormatDuration(e.endsAt - time())))
     end
   end)
@@ -655,7 +659,7 @@ end
 -- Commandes
 ---------------------------------------------------------------------------
 local function PrintList()
-  print(ns.PREFIX, "recharges de tes personnages :")
+  print(ns.PREFIX, L["recharges de tes personnages :"])
   local t = time()
   local any = false
   for _, ck in ipairs(ns.SortedChars()) do
@@ -666,7 +670,7 @@ local function PrintList()
       if e then
         local def = TRACKED[key]
         if not e.endsAt or e.endsAt <= t then
-          tinsert(parts, def.short .. " |cff4fd08aprêt|r")
+          tinsert(parts, def.short .. L[" |cff4fd08aprêt|r"])
         else
           tinsert(parts, format("%s |cffffc354%s|r", def.short, ns.FormatDuration(e.endsAt - t)))
         end
@@ -678,47 +682,47 @@ local function PrintList()
     end
   end
   if not any then
-    print("  Rien pour l'instant. Connecte chaque perso une fois pour qu'il apparaisse.")
+    print(L["  Rien pour l'instant. Connecte chaque perso une fois pour qu'il apparaisse."])
   end
 end
 
 local function PrintDiag()
   local version, _, _, toc = GetBuildInfo()
-  print(ns.PREFIX, format("diagnostic (client %s, interface %s)", tostring(version), tostring(toc)))
+  print(ns.PREFIX, format(L["diagnostic (client %s, interface %s)"], tostring(version), tostring(toc)))
   for _, key in ipairs(ORDER) do
     local def = TRACKED[key]
     local s, d
     if def.itemID then s, d = GetItemCD(def.itemID) else s, d = GetSpellCD(def.spellID) end
-    print(format("  %s : sort %d « %s », connu=%s, métier=%s, recharge brute start=%s durée=%s",
+    print(format(L["  %s : sort %d « %s », connu=%s, métier=%s, recharge brute start=%s durée=%s"],
       def.short, def.spellID, SpellName(def.spellID) or "?", tostring(KnowsSpell(def.spellID)),
       tostring(ns.HasProfession(key)), tostring(s), tostring(d)))
   end
-  print(format("  Auctionator : %s · hôtel des ventes moderne : %s",
-    (Auctionator and Auctionator.API) and "oui" or "non",
-    (C_AuctionHouse and C_AuctionHouse.SendSearchQuery) and "oui" or "non"))
+  print(format(L["  Auctionator : %s · hôtel des ventes moderne : %s"],
+    (Auctionator and Auctionator.API) and L["oui"] or L["non"],
+    (C_AuctionHouse and C_AuctionHouse.SendSearchQuery) and L["oui"] or L["non"]))
 end
 
 local function PrintHelp()
-  print(ns.PREFIX, "commandes :")
-  print("  /fk : ouvre la fenêtre")
-  print("  /fk liste : recharges dans le chat")
-  print("  /fk test : simule un appel")
-  print("  /fk scan : scanne les prix (hôtel des ventes ouvert)")
-  print("  /fk prix <objet> <po> : prix manuel (arcanite, cristal, thorium, raffine, sel)")
-  print("  /fk son telephone | ready | alerte : choisit la sonnerie")
-  print("  /fk sonneries <1-20> · /fk intervalle <2-30> · /fk rappel <min>")
-  print("  /fk minage : onglet minage · /fk minage reset : remet le compteur à zéro")
-  print("  /fk calendrier · /fk alertes · /fk membres : section French Kiss")
-  print("  /fk synchro : redemande le calendrier · /fk officiers <rang> : rangs qui gèrent le calendrier (chef de guilde)")
-  print("  /fk eco : section Économie")
-  print("  /fk pvp : Alterac (réputation) · /fk bases : timers des bases")
-  print("  /fk overlay on|off : cadre des timers en BG · /fk apercu : essai de l'overlay")
-  print("  /fk marques 3 250 : barème des marques · /fk alterac reset : efface l'historique")
-  print("  /fk autoscan on|off : scan des prix à chaque visite de l'HV")
-  print("  /fk combat on|off · /fk rerolls on|off · /fk minimap")
-  print("  /fk oublier <nom> : retire un perso de la liste")
-  print("  /fk reset : efface les recharges du perso connecté")
-  print("  /fk diag · /fk debug : outils de debug")
+  print(ns.PREFIX, L["commandes :"])
+  print(L["  /fk : ouvre la fenêtre"])
+  print(L["  /fk liste : recharges dans le chat"])
+  print(L["  /fk test : simule un appel"])
+  print(L["  /fk scan : scanne les prix (hôtel des ventes ouvert)"])
+  print(L["  /fk prix <objet> <po> : prix manuel (arcanite, cristal, thorium, raffine, sel)"])
+  print(L["  /fk son telephone | ready | alerte : choisit la sonnerie"])
+  print(L["  /fk sonneries <1-20> · /fk intervalle <2-30> · /fk rappel <min>"])
+  print(L["  /fk minage : onglet minage · /fk minage reset : remet le compteur à zéro"])
+  print(L["  /fk calendrier · /fk alertes · /fk membres : section French Kiss"])
+  print(L["  /fk synchro : redemande le calendrier · /fk officiers <rang> : rangs qui gèrent le calendrier (chef de guilde)"])
+  print(L["  /fk eco : section Économie"])
+  print(L["  /fk pvp : Alterac (réputation) · /fk bases : timers des bases"])
+  print(L["  /fk overlay on|off : cadre des timers en BG · /fk apercu : essai de l'overlay"])
+  print(L["  /fk marques 3 250 : barème des marques · /fk alterac reset : efface l'historique"])
+  print(L["  /fk autoscan on|off : scan des prix à chaque visite de l'HV"])
+  print(L["  /fk combat on|off · /fk rerolls on|off · /fk minimap"])
+  print(L["  /fk oublier <nom> : retire un perso de la liste"])
+  print(L["  /fk reset : efface les recharges du perso connecté"])
+  print(L["  /fk diag · /fk debug : outils de debug"])
 end
 
 local function OnOff(arg, value)
@@ -730,7 +734,7 @@ end
 local SOUND_ALIASES = {
   telephone = "telephone", ["téléphone"] = "telephone", tel = "telephone", ["1"] = "telephone",
   ready = "ready", ["2"] = "ready",
-  alerte = "alerte", ["3"] = "alerte",
+  alerte = "alerte", alert = "alerte", ["3"] = "alerte",
 }
 
 local PRICE_ALIASES = {
@@ -739,6 +743,14 @@ local PRICE_ALIASES = {
   thorium = "thoriumBar",
   raffine = "refinedSalt", ["raffiné"] = "refinedSalt",
   sel = "deeprockSalt",
+  bar = "arcaniteBar", crystal = "arcaneCrystal", refined = "refinedSalt", salt = "deeprockSalt",
+}
+
+-- Commandes en anglais (jeu en anglais) : même effet que les commandes françaises
+local CMD_ALIASES = {
+  list = "liste", price = "prix", sound = "son", rings = "sonneries", interval = "intervalle", snooze = "rappel",
+  alts = "rerolls", mining = "minage", forget = "oublier", calendar = "calendrier", alerts = "alertes",
+  members = "membres", economy = "eco", sync = "synchro", officers = "officiers", preview = "apercu", marks = "marques",
 }
 
 SLASH_FRENCHKISS1 = "/fk"
@@ -748,6 +760,7 @@ SlashCmdList.FRENCHKISS = function(msg)
   if not db then return end
   local cmd, arg = (msg or ""):match("^%s*(%S*)%s*(.-)%s*$")
   cmd = (cmd or ""):lower()
+  cmd = CMD_ALIASES[cmd] or cmd
   arg = arg or ""
   local larg = arg:lower()
   local s = db.settings
@@ -761,56 +774,56 @@ SlashCmdList.FRENCHKISS = function(msg)
     ns.TestCall()
   elseif cmd == "scan" then
     if ns.Market.CanScan() then ns.Market.StartScan()
-    else print(ns.PREFIX, "ouvre l'hôtel des ventes pour scanner les prix.") end
+    else print(ns.PREFIX, L["ouvre l'hôtel des ventes pour scanner les prix."]) end
   elseif cmd == "prix" then
     local what, value = larg:match("^(%S+)%s*(.-)$")
     local itemKey = what and PRICE_ALIASES[what]
     local gold = value and tonumber((value:gsub(",", ".")))
     if itemKey and gold then
       ns.Market.SetManualPrice(ITEMS[itemKey].id, floor(gold * 10000 + 0.5))
-      print(ns.PREFIX, format("%s : %s (prix manuel).", ITEMS[itemKey].name, ns.FormatMoney(gold * 10000)))
+      print(ns.PREFIX, format(L["%s : %s (prix manuel)."], ITEMS[itemKey].name, ns.FormatMoney(gold * 10000)))
     else
-      print(ns.PREFIX, "exemple : /fk prix arcanite 24,5  (objets : arcanite, cristal, thorium, raffine, sel)")
+      print(ns.PREFIX, L["exemple : /fk prix arcanite 24,5  (objets : arcanite, cristal, thorium, raffine, sel)"])
     end
   elseif cmd == "son" then
     local choice = SOUND_ALIASES[larg]
     if choice then
       s.sound = choice
       ns.PlayRingSound()
-      print(ns.PREFIX, "sonnerie : " .. choice)
+      print(ns.PREFIX, L["sonnerie : "] .. choice)
     else
-      print(ns.PREFIX, "sonneries possibles : telephone, ready, alerte (actuelle : " .. s.sound .. ")")
+      print(ns.PREFIX, L["sonneries possibles : telephone, ready, alerte (actuelle : "] .. s.sound .. ")")
     end
   elseif cmd == "sonneries" then
     local n = tonumber(larg)
     if n then s.rings = max(1, min(20, floor(n))) end
-    print(ns.PREFIX, format("%d sonneries avant l'appel manqué.", s.rings))
+    print(ns.PREFIX, format(L["%d sonneries avant l'appel manqué."], s.rings))
   elseif cmd == "intervalle" then
     local n = tonumber(larg)
     if n then s.interval = max(2, min(30, n)) end
-    print(ns.PREFIX, format("une sonnerie toutes les %s s.", tostring(s.interval)))
+    print(ns.PREFIX, format(L["une sonnerie toutes les %s s."], tostring(s.interval)))
   elseif cmd == "rappel" then
     local n = tonumber(larg)
     if n then s.snooze = max(1, min(240, floor(n))) end
-    print(ns.PREFIX, format("« Plus tard » rappelle dans %d min.", s.snooze))
+    print(ns.PREFIX, format(L["« Plus tard » rappelle dans %d min."], s.snooze))
   elseif cmd == "combat" then
     s.holdInCombat = OnOff(larg, s.holdInCombat)
-    print(ns.PREFIX, s.holdInCombat and "j'attends la fin du combat pour sonner." or "je sonne même en combat.")
+    print(ns.PREFIX, s.holdInCombat and L["j'attends la fin du combat pour sonner."] or L["je sonne même en combat."])
   elseif cmd == "rerolls" then
     s.alts = OnOff(larg, s.alts)
-    print(ns.PREFIX, s.alts and "je sonne pour tous tes persos." or "je ne sonne que pour le perso connecté.")
+    print(ns.PREFIX, s.alts and L["je sonne pour tous tes persos."] or L["je ne sonne que pour le perso connecté."])
   elseif cmd == "minimap" then
     s.minimap = s.minimap or {}
     s.minimap.hide = not s.minimap.hide
     ns.Fire("MINIMAP_CHANGED")
-    print(ns.PREFIX, s.minimap.hide and "bouton de minicarte masqué." or "bouton de minicarte affiché.")
+    print(ns.PREFIX, s.minimap.hide and L["bouton de minicarte masqué."] or L["bouton de minicarte affiché."])
   elseif cmd == "autoscan" then
     s.autoScan = OnOff(larg, s.autoScan)
-    print(ns.PREFIX, s.autoScan and "scan automatique des prix à chaque visite de l'HV." or "scan automatique désactivé (bouton « Scanner l'HV »).")
+    print(ns.PREFIX, s.autoScan and L["scan automatique des prix à chaque visite de l'HV."] or L["scan automatique désactivé (bouton « Scanner l'HV »)."])
   elseif cmd == "minage" then
     if larg == "reset" then
       ns.ResetMiningFarm()
-      print(ns.PREFIX, "compteur de minage remis à zéro.")
+      print(ns.PREFIX, L["compteur de minage remis à zéro."])
     else
       if ns.ShowTab then ns.ShowTab(3) end
     end
@@ -824,20 +837,20 @@ SlashCmdList.FRENCHKISS = function(msg)
     if ns.ShowSection then ns.ShowSection("eco", 1) end
   elseif cmd == "synchro" then
     ns.Calendar.Sync(true)
-    print(ns.PREFIX, "demande de synchronisation du calendrier envoyée.")
+    print(ns.PREFIX, L["demande de synchronisation du calendrier envoyée."])
   elseif cmd == "officiers" then
     local n = tonumber(larg)
     if n and n >= 0 and n <= 9 and ns.Calendar.SetOfficerRank(floor(n)) then
-      print(ns.PREFIX, format("les rangs 0 à %d gèrent maintenant le calendrier.", floor(n)))
+      print(ns.PREFIX, format(L["les rangs 0 à %d gèrent maintenant le calendrier."], floor(n)))
     else
-      print(ns.PREFIX, format("rangs qui gèrent le calendrier : 0 à %d (0 = chef de guilde). Le chef change ce réglage avec /fk officiers <rang>.", ns.Guild.OfficerRank()))
+      print(ns.PREFIX, format(L["rangs qui gèrent le calendrier : 0 à %d (0 = chef de guilde). Le chef change ce réglage avec /fk officiers <rang>."], ns.Guild.OfficerRank()))
     end
   elseif cmd == "pvp" or cmd == "alterac" or cmd == "av" then
     if larg == "reset" then
       local av = ns.PvP.AVData()
       if av then wipe(av.history) end
       ns.Fire("PVP_CHANGED")
-      print(ns.PREFIX, "historique d'Alterac de ce perso effacé.")
+      print(ns.PREFIX, L["historique d'Alterac de ce perso effacé."])
     elseif ns.ShowSection then
       ns.ShowSection("pvp", 1, 1)
     end
@@ -846,10 +859,10 @@ SlashCmdList.FRENCHKISS = function(msg)
   elseif cmd == "overlay" then
     s.avOverlay = OnOff(larg, s.avOverlay)
     ns.Fire("PVP_CHANGED")
-    print(ns.PREFIX, s.avOverlay and "overlay des timers affiché en Alterac." or "overlay des timers masqué.")
+    print(ns.PREFIX, s.avOverlay and L["overlay des timers affiché en Alterac."] or L["overlay des timers masqué."])
   elseif cmd == "apercu" or cmd == "aperçu" then
     ns.PvP.StartPreview()
-    print(ns.PREFIX, "aperçu de l'overlay pendant 45 s : glisse son titre pour le placer.")
+    print(ns.PREFIX, L["aperçu de l'overlay pendant 45 s : glisse son titre pour le placer."])
   elseif cmd == "marques" then
     local a, b = larg:match("^(%d+)%D+(%d+)$")
     a, b = tonumber(a), tonumber(b)
@@ -857,7 +870,7 @@ SlashCmdList.FRENCHKISS = function(msg)
       s.avTurnIn.marks, s.avTurnIn.rep, s.avTurnIn.auto = a, b, false
       ns.Fire("PVP_CHANGED")
     end
-    print(ns.PREFIX, format("barème : %d marques = %d rép (exemple : /fk marques 3 250).", s.avTurnIn.marks, s.avTurnIn.rep))
+    print(ns.PREFIX, format(L["barème : %d marques = %d rép (exemple : /fk marques 3 250)."], s.avTurnIn.marks, s.avTurnIn.rep))
   elseif cmd == "oublier" then
     local target
     for ck, c in pairs(db.chars) do
@@ -866,20 +879,20 @@ SlashCmdList.FRENCHKISS = function(msg)
     if target and target ~= ns.charKey then
       db.chars[target] = nil
       ns.Fire("DATA_CHANGED")
-      print(ns.PREFIX, target .. " retiré de la liste.")
+      print(ns.PREFIX, target .. L[" retiré de la liste."])
     else
-      print(ns.PREFIX, "perso introuvable (ou c'est le perso connecté).")
+      print(ns.PREFIX, L["perso introuvable (ou c'est le perso connecté)."])
     end
   elseif cmd == "reset" then
     wipe(charDB.cds)
     ns.ScanCooldowns()
     ns.Fire("DATA_CHANGED")
-    print(ns.PREFIX, "recharges de ce perso effacées puis relues.")
+    print(ns.PREFIX, L["recharges de ce perso effacées puis relues."])
   elseif cmd == "diag" then
     PrintDiag()
   elseif cmd == "debug" then
     s.debug = not s.debug
-    print(ns.PREFIX, "debug " .. (s.debug and "activé" or "désactivé") .. ".")
+    print(ns.PREFIX, "debug " .. (s.debug and L["activé"] or L["désactivé"]) .. ".")
   else
     PrintHelp()
   end

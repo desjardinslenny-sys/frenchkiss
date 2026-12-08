@@ -11,6 +11,7 @@
 ]]
 
 local _, ns = ...
+local L = ns.L
 local P = {}
 ns.PvP = P
 
@@ -23,7 +24,7 @@ local AV_IDS = { [30] = 300, [2197] = 241 }
 
 P.MARK_ID = 20560                                   -- Marque d'honneur de la vallée d'Alterac
 P.FACTIONS = { Horde = 729, Alliance = 730 }        -- Clan Frostwolf / Garde Foudrepique
-P.FALLBACK_NAMES = { [729] = "Clan Frostwolf", [730] = "Garde Foudrepique" }
+P.FALLBACK_NAMES = { [729] = L["Clan Frostwolf"], [730] = L["Garde Foudrepique"] }
 P.EXALTED = 42000                                   -- réputation totale au début d'Exalté
 P.HISTORY_MAX = 40
 P.GENERAL_BUFF = 1200                               -- renfort des généraux : 20 min (Forever)
@@ -219,7 +220,7 @@ local function FinishSession()
   if gain <= 0 and dur < 180 then return end -- entré puis ressorti aussitôt
   tinsert(av.history, 1, { t = time(), rep = gain, dur = dur, win = s.win })
   while #av.history > P.HISTORY_MAX do tremove(av.history) end
-  print(ns.PREFIX, format("Alterac : %s%s rép en %s.", gain >= 0 and "+" or "", ns.Thousands(gain), ns.FormatClock(dur)))
+  print(ns.PREFIX, format(L["Alterac : %s%s rép en %s."], gain >= 0 and "+" or "", ns.Thousands(gain), ns.FormatClock(dur)))
 end
 
 local function OnMatchComplete(winner, duration)
@@ -258,7 +259,7 @@ local function OnQuestTurnedIn()
       local t = ns.db.settings.avTurnIn
       if t.marks ~= spent or t.rep ~= gained or not t.auto then
         t.marks, t.rep, t.auto = spent, gained, true
-        print(ns.PREFIX, format("remise de marques repérée : %d marque%s = +%s rép. Calcul mis à jour.",
+        print(ns.PREFIX, format(L["remise de marques repérée : %d marque%s = +%s rép. Calcul mis à jour."],
           spent, spent > 1 and "s" or "", ns.Thousands(gained)))
       end
     end
@@ -291,8 +292,8 @@ end
 local function OurSide(side) return side == MyFaction() end
 
 local function NodeLabel(n)
-  if n.kind == "gy" then return "cimetière" end
-  return n.side == "Horde" and "fortin" or "tour"
+  if n.kind == "gy" then return L["cimetière"] end
+  return n.side == "Horde" and L["fortin"] or L["tour"]
 end
 
 -- accord : « tour » est féminin (tour de la Horde, prise par l'Alliance)
@@ -331,8 +332,8 @@ local function ScanPOIs(prime)
           end
         else
           node.endT = GetTime() + capTime
-          Log(format("%s : %s attaqué%s par %s", name, NodeLabel(node), E(node),
-            node.side == "Horde" and "la Horde" or "l'Alliance"))
+          Log(format(L["%s : %s attaqué%s par %s"], name, NodeLabel(node), E(node),
+            node.side == "Horde" and L["la Horde"] or L["l'Alliance"]))
         end
         P.nodes[name] = node
         changed = true
@@ -340,11 +341,11 @@ local function ScanPOIs(prime)
         -- fin de la prise : rendu au défenseur, ou chrono arrivé au bout
         local left = old.endT and (old.endT - GetTime()) or nil
         if left and left > 8 then
-          Log(format("%s : défendu%s", name, E(old)))
+          Log(format(L["%s : défendu%s"], name, E(old)))
         elseif old.kind == "tower" then
-          Log(format("%s : détruit%s", name, E(old)))
+          Log(format(L["%s : détruit%s"], name, E(old)))
         else
-          Log(format("%s : pris par %s", name, old.side == "Horde" and "la Horde" or "l'Alliance"))
+          Log(format(L["%s : pris par %s"], name, old.side == "Horde" and L["la Horde"] or L["l'Alliance"]))
         end
         P.nodes[name] = nil
         changed = true
@@ -420,17 +421,17 @@ function P.StartPreview()
     return side == "Alliance" and 9 or 12
   end
   local list = {
-    { name = "Fortin de l'Aile-de-glace", side = "Horde", kind = "tower", left = 41 },
-    { name = "Tour de Glace-sang", side = "Alliance", kind = "tower", left = 132 },
-    { name = "Cimetière des Neiges", side = f, kind = "gy", left = 205 },
-    { name = "Cimetière de Gîtepierre", side = foe, kind = "gy", left = 268 },
+    { name = L["Fortin de l'Aile-de-glace"], side = "Horde", kind = "tower", left = 41 },
+    { name = L["Tour de Glace-sang"], side = "Alliance", kind = "tower", left = 132 },
+    { name = L["Cimetière des Neiges"], side = f, kind = "gy", left = 205 },
+    { name = L["Cimetière de Gîtepierre"], side = foe, kind = "gy", left = 268 },
   }
   local nodes = {}
   for _, n in ipairs(list) do
     nodes[n.name] = { name = n.name, side = n.side, kind = n.kind, icon = icon(n.side, n.kind),
       endT = now + n.left, total = 300 }
   end
-  nodes["Tour de la Halte"] = { name = "Tour de la Halte", side = "Alliance", kind = "tower", icon = 9, unknown = true, total = 300 }
+  nodes[L["Tour de la Halte"]] = { name = L["Tour de la Halte"], side = "Alliance", kind = "tower", icon = 9, unknown = true, total = 300 }
   P.preview = { start = now, stop = now + 45, nodes = nodes, faction = f, destroyed = { Alliance = 1, Horde = 2 } }
   ns.Fire("PVP_CHANGED")
 end
@@ -488,8 +489,8 @@ ticker:SetScript("OnUpdate", function(_, elapsed)
         P.nodes[name] = nil -- la carte n'a pas suivi : on ne garde pas un chrono périmé
       elseif s.avWarn and not n.warned and not OurSide(n.side) and left <= P.WARN_AT and left > 0 then
         n.warned = true
-        local what = n.kind == "gy" and "tombe" or "explose"
-        local msg = format("%s %s dans %s !", name, what, ns.FormatClock(left))
+        local what = n.kind == "gy" and L["tombe"] or L["explose"]
+        local msg = format(L["%s %s dans %s !"], name, what, ns.FormatClock(left))
         if RaidNotice_AddMessage and RaidWarningFrame and ChatTypeInfo then
           pcall(RaidNotice_AddMessage, RaidWarningFrame, msg, ChatTypeInfo["RAID_WARNING"])
         else

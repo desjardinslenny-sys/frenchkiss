@@ -14,6 +14,7 @@
 ]]
 
 local _, ns = ...
+local L = ns.L
 local Cal = {}
 ns.Calendar = Cal
 
@@ -24,13 +25,13 @@ local SafeCall, IsSecret = ns.SafeCall, ns.IsSecret
 local G, Comm = ns.Guild, ns.Comm
 
 Cal.SIZES = { 10, 20, 40 }
-Cal.STATUS_LABEL = { yes = "Inscrit", maybe = "Peut-être", no = "Absent" }
+Cal.STATUS_LABEL = { yes = L["Inscrit"], maybe = L["Peut-être"], no = L["Absent"] }
 Cal.ROLES = { "TANK", "HEALER", "DAMAGER" }
-Cal.ROLE_LABEL = { TANK = "Tank", HEALER = "Soigneur", DAMAGER = "Dégâts" }
+Cal.ROLE_LABEL = { TANK = L["Tank"], HEALER = L["Soigneur"], DAMAGER = L["Dégâts"] }
 Cal.PRESETS = {
-  { "Cœur du Magma", 40 }, { "Repaire d'Onyxia", 40 }, { "Repaire de l'Aile noire", 40 },
-  { "Zul'Gurub", 20 }, { "Ruines d'Ahn'Qiraj", 20 }, { "Temple d'Ahn'Qiraj", 40 },
-  { "Naxxramas", 40 }, { "Pic Rochenoire supérieur", 10 },
+  { L["Cœur du Magma"], 40 }, { L["Repaire d'Onyxia"], 40 }, { L["Repaire de l'Aile noire"], 40 },
+  { "Zul'Gurub", 20 }, { L["Ruines d'Ahn'Qiraj"], 20 }, { L["Temple d'Ahn'Qiraj"], 40 },
+  { "Naxxramas", 40 }, { L["Pic Rochenoire supérieur"], 10 },
 }
 
 local KEEP_AFTER = 2 * 86400 -- un événement passé reste visible 2 jours
@@ -48,9 +49,9 @@ local CODE_ROLE = { T = "TANK", H = "HEALER", D = "DAMAGER" }
 local ST_CODE = { yes = "y", maybe = "m", no = "n" }
 local CODE_ST = { y = "yes", m = "maybe", n = "no" }
 
-local DAYS = { "Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi" }
-local MONTHS = { "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
-  "septembre", "octobre", "novembre", "décembre" }
+local DAYS = { L["Dimanche"], L["Lundi"], L["Mardi"], L["Mercredi"], L["Jeudi"], L["Vendredi"], L["Samedi"] }
+local MONTHS = { L["janvier"], L["février"], L["mars"], L["avril"], L["mai"], L["juin"], L["juillet"], L["août"],
+  L["septembre"], L["octobre"], L["novembre"], L["décembre"] }
 
 local function b36(n)
   n = floor(n)
@@ -75,7 +76,7 @@ function Cal.FormatShort(t)
 end
 
 function Cal.FormatLong(t)
-  return format("%s %d %s à %s", Cal.DayName(t), tonumber(date("%d", t)), MONTHS[tonumber(date("%m", t))], date("%H:%M", t))
+  return format(L["%s %d %s à %s"], Cal.DayName(t), tonumber(date("%d", t)), MONTHS[tonumber(date("%m", t))], date("%H:%M", t))
 end
 
 ---------------------------------------------------------------------------
@@ -244,9 +245,9 @@ end
 -- Actions
 ---------------------------------------------------------------------------
 function Cal.Save(ev)
-  if not G.CanManage() then return false, "réservé au chef de guilde et aux officiers" end
+  if not G.CanManage() then return false, L["réservé au chef de guilde et aux officiers"] end
   local evs = Events()
-  if not evs then return false, "pas de guilde" end
+  if not evs then return false, L["pas de guilde"] end
   local now, me = G.Now(), Comm.MyName()
   local e = ev.id and evs[ev.id]
   if not e then
@@ -320,7 +321,7 @@ local function ApplyEvent(f, sender, relay)
   e.title, e.desc = Comm.Clean(title, 40), Comm.Clean(desc, 160)
   evs[id] = e
   if isNew and not del and when > G.Now() then
-    print(ns.PREFIX, format("nouvel événement : %s (raid %d), %s. /fk calendrier", e.title, e.size, Cal.FormatLong(when)))
+    print(ns.PREFIX, format(L["nouvel événement : %s (raid %d), %s. /fk calendrier"], e.title, e.size, Cal.FormatLong(when)))
   end
   ns.Fire("CALENDAR_CHANGED")
 end

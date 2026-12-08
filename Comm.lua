@@ -8,6 +8,7 @@
 ]]
 
 local _, ns = ...
+local L = ns.L
 local Comm = {}
 ns.Comm = Comm
 

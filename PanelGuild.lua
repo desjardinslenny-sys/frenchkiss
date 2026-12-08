@@ -6,6 +6,7 @@
 ]]
 
 local _, ns = ...
+local L = ns.L
 local W, UI = ns.W, ns.UI
 local C, Paint = W.C, W.Paint
 
@@ -35,7 +36,7 @@ local function NotInGuild(parent)
   fs:SetPoint("CENTER", parent, "CENTER", 0, 10)
   fs:SetWidth(400)
   fs:SetSpacing(3)
-  fs:SetText("Tu n'es pas dans une guilde sur ce perso.\nConnecte un perso de French Kiss pour voir cette page.")
+  fs:SetText(L["Tu n'es pas dans une guilde sur ce perso.\nConnecte un perso de French Kiss pour voir cette page."])
   fs:Hide()
   return fs
 end
@@ -52,9 +53,9 @@ local function UpdateRights()
   if not G.InGuild() then
     rights.text:SetText("")
   elseif G.CanManage() then
-    rights.text:SetText(Paint("Officier", "gold") .. " : tu gères le calendrier")
+    rights.text:SetText(Paint(L["Officier"], "gold") .. L[" : tu gères le calendrier"])
   else
-    rights.text:SetText("Membre : tu t'inscris aux sorties")
+    rights.text:SetText(L["Membre : tu t'inscris aux sorties"])
   end
 end
 
@@ -67,7 +68,7 @@ local LIST_ROWS, LIST_ROW_H = 7, 38
 local ROSTER_ROWS = 6
 
 local listCard = W.Inset(calPanel, PAD, -2, 200, CARD_H)
-W.Label(listCard, "Événements", 12, -10)
+W.Label(listCard, L["Événements"], 12, -10)
 
 local syncBtn = CreateFrame("Button", nil, listCard)
 syncBtn:SetSize(20, 20)
@@ -76,10 +77,10 @@ syncBtn:SetNormalTexture("Interface\\Buttons\\UI-RefreshButton")
 syncBtn:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
 syncBtn:SetScript("OnClick", function()
   Cal.Sync(true)
-  print(ns.PREFIX, "demande de synchronisation envoyée aux membres en ligne.")
+  print(ns.PREFIX, L["demande de synchronisation envoyée aux membres en ligne."])
 end)
 syncBtn:SetScript("OnEnter", function(self)
-  W.Tooltip(self, { "Synchroniser", "Redemande tout le calendrier aux membres de la guilde en ligne qui ont l'add-on." })
+  W.Tooltip(self, { L["Synchroniser"], L["Redemande tout le calendrier aux membres de la guilde en ligne qui ont l'add-on."] })
 end)
 syncBtn:SetScript("OnLeave", W.HideTooltip)
 
@@ -150,7 +151,7 @@ local detailWidgets = {}
 local function D(widget) tinsert(detailWidgets, widget); return widget end
 
 D(W.Divider(detail, -96, 14))
-D(W.Label(detail, "Ton inscription", 14, -106, "GameFontNormalSmall"))
+D(W.Label(detail, L["Ton inscription"], 14, -106, "GameFontNormalSmall"))
 cal.me = D(W.Font(detail, "GameFontHighlightSmall", C.white))
 cal.me:SetPoint("TOPLEFT", 14, -126)
 cal.me:SetWidth(200)
@@ -174,7 +175,7 @@ for i, role in ipairs(Cal.ROLES) do
     if e and mine then Cal.SignUp(e.id, mine.st, self.role) else UI.Refresh() end
   end)
   b:SetScript("OnEnter", function(self)
-    W.Tooltip(self, { Cal.ROLE_LABEL[self.role], "Rôle annoncé pour ce raid. Détecté d'après tes talents, tu peux le changer ici." })
+    W.Tooltip(self, { Cal.ROLE_LABEL[self.role], L["Rôle annoncé pour ce raid. Détecté d'après tes talents, tu peux le changer ici."] })
   end)
   b:SetScript("OnLeave", W.HideTooltip)
   cal.roleButtons[i] = b
@@ -220,11 +221,11 @@ for i = 1, ROSTER_ROWS * 2 do
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:AddLine(ClassName(p.short, p.class))
     GameTooltip:AddLine(Cal.STATUS_LABEL[p.st] or "", 1, 0.82, 0)
-    GameTooltip:AddDoubleLine("Rôle", Cal.ROLE_LABEL[p.role] or "-", C.sub[1], C.sub[2], C.sub[3], 1, 1, 1)
+    GameTooltip:AddDoubleLine(L["Rôle"], Cal.ROLE_LABEL[p.role] or "-", C.sub[1], C.sub[2], C.sub[3], 1, 1, 1)
     if p.spec and p.spec ~= "" then
-      GameTooltip:AddDoubleLine("Spé", p.spec .. (p.pts ~= "" and (" (" .. p.pts .. ")") or ""), C.sub[1], C.sub[2], C.sub[3], 1, 1, 1)
+      GameTooltip:AddDoubleLine(L["Spé"], p.spec .. (p.pts ~= "" and (" (" .. p.pts .. ")") or ""), C.sub[1], C.sub[2], C.sub[3], 1, 1, 1)
     end
-    if p.t then GameTooltip:AddLine("Réponse : " .. ns.FormatAgo(p.t), C.muted[1], C.muted[2], C.muted[3]) end
+    if p.t then GameTooltip:AddLine(L["Réponse : "] .. ns.FormatAgo(p.t), C.muted[1], C.muted[2], C.muted[3]) end
     GameTooltip:Show()
   end)
   e:SetScript("OnLeave", W.HideTooltip)
@@ -233,7 +234,7 @@ end
 
 cal.rosterEmpty = D(W.Font(detail, "GameFontDisableSmall", nil))
 cal.rosterEmpty:SetPoint("TOPLEFT", 14, -206)
-cal.rosterEmpty:SetText("Personne n'a encore répondu.")
+cal.rosterEmpty:SetText(L["Personne n'a encore répondu."])
 cal.rosterMore = D(W.Font(detail, "GameFontDisableSmall", nil, "RIGHT"))
 cal.rosterMore:SetPoint("BOTTOMRIGHT", -12, 8)
 
@@ -249,7 +250,7 @@ cal.detailEmpty:SetWidth(270)
 cal.detailEmpty:SetSpacing(3)
 
 cal.notInGuild = NotInGuild(calPanel)
-local calHint = Hint(calPanel, "Inscription en jeu : chaque membre a besoin de l'add-on French Kiss")
+local calHint = Hint(calPanel, L["Inscription en jeu : chaque membre a besoin de l'add-on French Kiss"])
 
 ---------------------------------------------------------------------------
 -- Éditeur d'événement (officiers)
@@ -272,7 +273,7 @@ local function FieldLabel(text, y)
   fs:SetText(text)
 end
 
-FieldLabel("Titre", -50)
+FieldLabel(L["Titre"], -50)
 ed.title = W.Edit(editor, 186, 40)
 ed.title:SetPoint("TOPLEFT", editor, "TOPLEFT", 118, -45)
 ed.prev = W.Arrow(editor, -1, function()
@@ -291,11 +292,11 @@ ed.next = W.Arrow(editor, 1, function()
   ed.sizeRadios:Select(ed.size == 10 and 1 or ed.size == 20 and 2 or 3)
 end)
 ed.next:SetPoint("LEFT", ed.prev, "RIGHT", -2, 0)
-ed.next:SetScript("OnEnter", function(self) W.Tooltip(self, { "Raids connus", "Les flèches proposent les raids du jeu, avec leur taille." }) end)
+ed.next:SetScript("OnEnter", function(self) W.Tooltip(self, { L["Raids connus"], L["Les flèches proposent les raids du jeu, avec leur taille."] }) end)
 ed.next:SetScript("OnLeave", W.HideTooltip)
 
-FieldLabel("Taille", -82)
-ed.sizeRadios = W.Radios(editor, { "Raid 10", "Raid 20", "Raid 40" }, function(i) ed.size = Cal.SIZES[i] end, 14)
+FieldLabel(L["Taille"], -82)
+ed.sizeRadios = W.Radios(editor, { L["Raid 10"], L["Raid 20"], L["Raid 40"] }, function(i) ed.size = Cal.SIZES[i] end, 14)
 ed.sizeRadios:SetPoint("TOPLEFT", editor, "TOPLEFT", 114, -80)
 
 local function DayTime()
@@ -308,11 +309,11 @@ end
 FieldLabel("Date", -112)
 ed.date = W.Stepper(editor, 196, function(step)
   ed.day = max(0, min(90, ed.day + step))
-  ed.date.text:SetText(Cal.FormatLong(DayTime()):match("^(.-) à") or "")
+  ed.date.text:SetText(Cal.FormatLong(DayTime()):match(L["^(.-) à"]) or "")
 end)
 ed.date:SetPoint("TOPLEFT", editor, "TOPLEFT", 112, -106)
 
-FieldLabel("Heure", -142)
+FieldLabel(L["Heure"], -142)
 ed.time = W.Stepper(editor, 110, function(step)
   ed.minutes = (ed.minutes + step * 30) % (24 * 60)
   ed.time.text:SetText(format("%02d:%02d", floor(ed.minutes / 60), ed.minutes % 60))
@@ -323,21 +324,21 @@ FieldLabel("Note", -174)
 ed.desc = W.Edit(editor, 226, 160)
 ed.desc:SetPoint("TOPLEFT", editor, "TOPLEFT", 118, -169)
 
-ed.save = W.Button(editor, "Enregistrer", 110, 22)
+ed.save = W.Button(editor, L["Enregistrer"], 110, 22)
 ed.save:SetPoint("BOTTOMRIGHT", editor, "BOTTOM", -4, 22)
-ed.cancel = W.Button(editor, "Annuler", 110, 22)
+ed.cancel = W.Button(editor, L["Annuler"], 110, 22)
 ed.cancel:SetPoint("BOTTOMLEFT", editor, "BOTTOM", 4, 22)
 ed.cancel:SetScript("OnClick", function() editor:Hide() end)
 
 local function RefreshEditorTexts()
-  ed.date.text:SetText(Cal.FormatLong(DayTime()):match("^(.-) à") or "")
+  ed.date.text:SetText(Cal.FormatLong(DayTime()):match(L["^(.-) à"]) or "")
   ed.time.text:SetText(format("%02d:%02d", floor(ed.minutes / 60), ed.minutes % 60))
   ed.sizeRadios:Select(ed.size == 10 and 1 or ed.size == 20 and 2 or 3)
 end
 
 local function OpenEditor(e)
   ed.id = e and e.id or nil
-  ed.heading:SetText(e and "Modifier l'événement" or "Nouvel événement")
+  ed.heading:SetText(e and L["Modifier l'événement"] or L["Nouvel événement"])
   if e then
     local today = date("*t")
     today.hour, today.min, today.sec = 0, 0, 0
@@ -372,25 +373,25 @@ calPanel:SetScript("OnHide", function() editor:Hide() end)
 
 -- Boutons du pied (officiers)
 local function Selected() return cal.selected and Cal.Get(cal.selected) end
-local delBtn = UI.FooterButton({ "calendar" }, "Supprimer", 86, function()
+local delBtn = UI.FooterButton({ "calendar" }, L["Supprimer"], 86, function()
   local e = Selected()
   if not e then return end
   if IsShiftKeyDown() then
     Cal.Delete(e.id)
     cal.selected = nil
   else
-    print(ns.PREFIX, format("Maj + clic sur « Supprimer » pour effacer « %s ».", e.title))
+    print(ns.PREFIX, format(L["Maj + clic sur « Supprimer » pour effacer « %s »."], e.title))
   end
 end)
 delBtn.visibleIf = function() return G.CanManage() and Selected() ~= nil end
-delBtn:SetScript("OnEnter", function(self) W.Tooltip(self, { "Supprimer", "Maj + clic : supprime l'événement pour toute la guilde." }, "ANCHOR_TOP") end)
+delBtn:SetScript("OnEnter", function(self) W.Tooltip(self, { L["Supprimer"], L["Maj + clic : supprime l'événement pour toute la guilde."] }, "ANCHOR_TOP") end)
 delBtn:SetScript("OnLeave", W.HideTooltip)
-local editBtn = UI.FooterButton({ "calendar" }, "Modifier", 80, function()
+local editBtn = UI.FooterButton({ "calendar" }, L["Modifier"], 80, function()
   local e = Selected()
   if e then OpenEditor(e) end
 end)
 editBtn.visibleIf = function() return G.CanManage() and Selected() ~= nil end
-local newBtn = UI.FooterButton({ "calendar" }, "Nouvel événement", 128, function() OpenEditor(nil) end)
+local newBtn = UI.FooterButton({ "calendar" }, L["Nouvel événement"], 128, function() OpenEditor(nil) end)
 newBtn.visibleIf = function() return G.CanManage() end
 
 local function RefreshDetail(e)
@@ -399,25 +400,25 @@ local function RefreshDetail(e)
   cal.detailEmpty:SetShown(e == nil)
   if not e then
     if #Cal.List() == 0 then
-      cal.detailEmpty:SetText(G.CanManage() and "Crée la première sortie avec « Nouvel événement »."
-        or "Aucune sortie prévue pour l'instant.\nLes officiers créent les raids ici.")
+      cal.detailEmpty:SetText(G.CanManage() and L["Crée la première sortie avec « Nouvel événement »."]
+        or L["Aucune sortie prévue pour l'instant.\nLes officiers créent les raids ici."])
     else
-      cal.detailEmpty:SetText("Choisis un événement à gauche.")
+      cal.detailEmpty:SetText(L["Choisis un événement à gauche."])
     end
     return
   end
   cal.title:SetText(e.title)
-  cal.size:SetText("Raid " .. (e.size or 40))
+  cal.size:SetText(L["Raid "] .. (e.size or 40))
   cal.when:SetText(Cal.FormatLong(e.when))
   local author = e.author and (Ambiguate and Ambiguate(e.author, "guild") or e.author) or "?"
-  cal.by:SetText("Organisé par " .. author)
+  cal.by:SetText(L["Organisé par "] .. author)
   cal.desc:SetText(e.desc ~= "" and e.desc or "")
 
   local spec = Cal.MySpec()
   local mine = Cal.MySignup(e)
   local role = (mine and mine.role) or spec.role
   local myName = UnitName("player") or "?"
-  local specText = spec.spec ~= "" and (spec.spec .. (spec.pts ~= "" and (" (" .. spec.pts .. ")") or "")) or "sans spé"
+  local specText = spec.spec ~= "" and (spec.spec .. (spec.pts ~= "" and (" (" .. spec.pts .. ")") or "")) or L["sans spé"]
   cal.me:SetText(ClassName(myName, spec.class) .. Paint(" · " .. specText, "sub"))
   for _, b in ipairs(cal.roleButtons) do
     local on = b.role == role
@@ -432,11 +433,11 @@ local function RefreshDetail(e)
 
   local c = Cal.Counts(e)
   cal.comp:SetText(format("%s %d/%d  ·  %s %d  ·  %s %d  ·  %s %d  ·  %s",
-    Paint("Inscrits", "gold"), c.yes, e.size or 40,
+    Paint(L["Inscrits"], "gold"), c.yes, e.size or 40,
     "|T" .. W.ROLE_TEXTURE .. ":12:12:0:0:64:64:0:19:22:41|t", c.TANK,
     "|T" .. W.ROLE_TEXTURE .. ":12:12:0:0:64:64:20:39:1:20|t", c.HEALER,
     "|T" .. W.ROLE_TEXTURE .. ":12:12:0:0:64:64:20:39:22:41|t", c.DAMAGER,
-    Paint(format("%d peut-être", c.maybe), "muted")))
+    Paint(format(L["%d peut-être"], c.maybe), "muted")))
 
   local roster = Cal.Roster(e)
   local maxOffset = max(0, #roster - ROSTER_ROWS * 2)
@@ -449,7 +450,7 @@ local function RefreshDetail(e)
       entry.icon:SetDesaturated(p.st ~= "yes")
       local text = ClassName(p.short, p.class)
       if p.st == "maybe" then text = text .. Paint(" ?", "muted") end
-      if p.st == "no" then text = Paint(p.short .. " (absent)", "muted") end
+      if p.st == "no" then text = Paint(p.short .. L[" (absent)"], "muted") end
       entry.text:SetText(text)
       entry:Show()
     else
@@ -457,7 +458,7 @@ local function RefreshDetail(e)
     end
   end
   cal.rosterEmpty:SetShown(#roster == 0)
-  cal.rosterMore:SetText(maxOffset > 0 and "molette pour voir la suite" or "")
+  cal.rosterMore:SetText(maxOffset > 0 and L["molette pour voir la suite"] or "")
 end
 
 calPanel.Refresh = function()
@@ -496,16 +497,16 @@ calPanel.Refresh = function()
     end
   end
   cal.listEmpty:SetShown(#list == 0)
-  cal.listEmpty:SetText("Aucun événement à venir.")
+  cal.listEmpty:SetText(L["Aucun événement à venir."])
   RefreshDetail(Selected())
 end
 
 calPanel.Summary = function()
-  if not G.InGuild() then return "Pas de guilde" end
+  if not G.InGuild() then return L["Pas de guilde"] end
   local n, todo = #Cal.List(), Cal.Unanswered()
-  if n == 0 then return "Aucune sortie prévue" end
-  local s = format("%d sortie%s prévue%s", n, n > 1 and "s" or "", n > 1 and "s" or "")
-  if todo > 0 then s = s .. " · " .. Paint(format("%d sans réponse", todo), "gold") end
+  if n == 0 then return L["Aucune sortie prévue"] end
+  local s = format(L["%d sortie%s prévue%s"], n, n > 1 and "s" or "", n > 1 and "s" or "")
+  if todo > 0 then s = s .. " · " .. Paint(format(L["%d sans réponse"], todo), "gold") end
   return s
 end
 
@@ -517,15 +518,15 @@ local al = { rows = {}, offset = 0 }
 local ALERT_ROWS, ALERT_ROW_H = 7, 34
 
 local top = W.Inset(alertPanel, PAD, -2, UI.W, 50)
-W.Label(top, "Seuil d'inactivité", 12, -9, "GameFontNormalSmall")
+W.Label(top, L["Seuil d'inactivité"], 12, -9, "GameFontNormalSmall")
 al.stepper = W.Stepper(top, 130, function(step) G.SetThreshold(G.Threshold() + step) end)
 al.stepper:SetPoint("TOPLEFT", top, "TOPLEFT", 6, -21)
 
-al.chat = W.Check(top, "Prévenir dans le chat à la connexion")
+al.chat = W.Check(top, L["Prévenir dans le chat à la connexion"])
 al.chat:SetPoint("TOPLEFT", top, "TOPLEFT", 160, -21)
 al.chat:SetScript("OnClick", function(self) ns.db.settings.inactiveChat = self:GetChecked() and true or false end)
 al.chat:SetScript("OnEnter", function(self)
-  W.Tooltip(self, { "Prévenir dans le chat", "À la connexion d'un officier, un message liste les membres qui viennent de passer le seuil." })
+  W.Tooltip(self, { L["Prévenir dans le chat"], L["À la connexion d'un officier, un message liste les membres qui viennent de passer le seuil."] })
 end)
 al.chat:SetScript("OnLeave", W.HideTooltip)
 
@@ -551,7 +552,7 @@ for i = 1, ALERT_ROWS do
   row.sub:SetWordWrap(false)
   row.new = W.Font(row, "GameFontNormalSmall", nil, "RIGHT")
   row.new:SetPoint("RIGHT", row, "RIGHT", -52, 0)
-  row.seen = W.Button(row, "Vu", 42, 20)
+  row.seen = W.Button(row, L["Vu"], 42, 20)
   row.seen:SetPoint("RIGHT", row, "RIGHT", -4, 0)
   row.seen:SetScript("OnClick", function(self) G.MarkSeen(self:GetParent().name) end)
   al.rows[i] = row
@@ -569,14 +570,14 @@ alertPanel:SetScript("OnMouseWheel", function(_, delta)
 end)
 
 al.notInGuild = NotInGuild(alertPanel)
-local alertHint = Hint(alertPanel, "D'après la dernière connexion de chaque membre (liste de guilde relue toutes les 5 min)")
+local alertHint = Hint(alertPanel, L["D'après la dernière connexion de chaque membre (liste de guilde relue toutes les 5 min)"])
 
-local seenAll = UI.FooterButton({ "alerts" }, "Tout marquer vu", 124, function() G.MarkSeen(nil) end)
+local seenAll = UI.FooterButton({ "alerts" }, L["Tout marquer vu"], 124, function() G.MarkSeen(nil) end)
 seenAll.visibleIf = function() return G.AlertCount() > 0 end
 
 local function DaysText(d)
   d = floor(d)
-  return d > 1 and format("%d jours", d) or format("%d jour", d)
+  return d > 1 and format(L["%d jours"], d) or format(L["%d jour"], d)
 end
 
 alertPanel.Refresh = function()
@@ -592,7 +593,7 @@ alertPanel.Refresh = function()
   al.stepper.text:SetText(DaysText(limit))
   al.chat:SetChecked(ns.db.settings.inactiveChat and true or false)
   local unseen = G.AlertCount()
-  al.count:SetText(unseen > 0 and Paint(format("%d nouvelle%s alerte%s", unseen, unseen > 1 and "s" or "", unseen > 1 and "s" or ""), "gold") or "")
+  al.count:SetText(unseen > 0 and Paint(format(L["%d nouvelle%s alerte%s"], unseen, unseen > 1 and "s" or "", unseen > 1 and "s" or ""), "gold") or "")
 
   local list = G.Alerts()
   local maxOffset = max(0, #list - ALERT_ROWS)
@@ -603,15 +604,15 @@ alertPanel.Refresh = function()
     if a then
       if a.back then
         row.icon:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
-        row.text:SetText(ClassName(a.short, a.class) .. Paint(" est de retour", "sub"))
-        row.sub:SetText(format("Revenu le %s · %s", date("%d/%m à %H:%M", a.back), a.rank))
+        row.text:SetText(ClassName(a.short, a.class) .. Paint(L[" est de retour"], "sub"))
+        row.sub:SetText(format(L["Revenu le %s · %s"], date(L["%d/%m à %H:%M"], a.back), a.rank))
         row.new:SetText("")
         row.seen:Hide()
       else
         row.icon:SetTexture("Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew")
-        row.text:SetText(ClassName(a.short, a.class) .. " : sans connexion depuis " .. Paint(DaysText(a.days), "gold"))
-        row.sub:SetText(format("%s · niveau %d · alerte du %s", a.rank ~= "" and a.rank or "Membre", a.level, date("%d/%m", a.first or 0)))
-        row.new:SetText(a.seen and "" or "Nouveau")
+        row.text:SetText(ClassName(a.short, a.class) .. L[" : sans connexion depuis "] .. Paint(DaysText(a.days), "gold"))
+        row.sub:SetText(format(L["%s · niveau %d · alerte du %s"], a.rank ~= "" and a.rank or L["Membre"], a.level, date("%d/%m", a.first or 0)))
+        row.new:SetText(a.seen and "" or L["Nouveau"])
         row.seen:SetShown(not a.seen)
       end
       row:Show()
@@ -621,18 +622,18 @@ alertPanel.Refresh = function()
   end
   al.empty:SetShown(#list == 0)
   if not G.rosterReady then
-    al.empty:SetText("Lecture de la liste de guilde...")
+    al.empty:SetText(L["Lecture de la liste de guilde..."])
   else
-    al.empty:SetText(format("Personne n'est absent depuis plus de %s.", DaysText(limit)))
+    al.empty:SetText(format(L["Personne n'est absent depuis plus de %s."], DaysText(limit)))
   end
 end
 
 alertPanel.Summary = function()
-  if not G.InGuild() then return "Pas de guilde" end
+  if not G.InGuild() then return L["Pas de guilde"] end
   local n = 0
   for _, a in ipairs(G.Alerts()) do if not a.back then n = n + 1 end end
-  if n == 0 then return "Aucun membre absent" end
-  return format("%d membre%s absent%s depuis plus de %s", n, n > 1 and "s" or "", n > 1 and "s" or "", DaysText(G.Threshold()))
+  if n == 0 then return L["Aucun membre absent"] end
+  return format(L["%d membre%s absent%s depuis plus de %s"], n, n > 1 and "s" or "", n > 1 and "s" or "", DaysText(G.Threshold()))
 end
 
 ---------------------------------------------------------------------------
@@ -656,7 +657,7 @@ mb.sub:SetPoint("TOPLEFT", mb.name, "BOTTOMLEFT", 0, -4)
 mb.rank = W.Font(mLeft, "GameFontDisableSmall", nil)
 mb.rank:SetPoint("TOPLEFT", 14, -70)
 W.Divider(mLeft, -88)
-W.Label(mLeft, "Message du jour", 14, -98, "GameFontNormalSmall")
+W.Label(mLeft, L["Message du jour"], 14, -98, "GameFontNormalSmall")
 mb.motd = W.Font(mLeft, "GameFontHighlightSmall", C.white)
 mb.motd:SetPoint("TOPLEFT", 14, -116)
 mb.motd:SetWidth(188)
@@ -676,8 +677,8 @@ local function GuildHeader(text, x, rightAligned)
   end
   fs:SetText(text)
 end
-GuildHeader("En ligne", 6)
-GuildHeader("Niv.", G_COL.level, true)
+GuildHeader(L["En ligne"], 6)
+GuildHeader(L["Niv."], G_COL.level, true)
 GuildHeader("Zone", G_COL.zone)
 
 for i = 1, MEMBER_ROWS do
@@ -701,10 +702,10 @@ for i = 1, MEMBER_ROWS do
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:AddLine(ClassName(m.short, m.class))
     if m.rank ~= "" then GameTooltip:AddLine(m.rank, 1, 0.82, 0) end
-    GameTooltip:AddDoubleLine("Niveau", tostring(m.level), C.sub[1], C.sub[2], C.sub[3], 1, 1, 1)
+    GameTooltip:AddDoubleLine(L["Niveau"], tostring(m.level), C.sub[1], C.sub[2], C.sub[3], 1, 1, 1)
     if m.zone ~= "" then GameTooltip:AddDoubleLine("Zone", m.zone, C.sub[1], C.sub[2], C.sub[3], 1, 1, 1) end
-    if m.status == 1 then GameTooltip:AddLine("Absent", C.amber[1], C.amber[2], C.amber[3]) end
-    if m.status == 2 then GameTooltip:AddLine("Ne pas déranger", C.red[1], C.red[2], C.red[3]) end
+    if m.status == 1 then GameTooltip:AddLine(L["Absent"], C.amber[1], C.amber[2], C.amber[3]) end
+    if m.status == 2 then GameTooltip:AddLine(L["Ne pas déranger"], C.red[1], C.red[2], C.red[3]) end
     GameTooltip:Show()
   end)
   row:SetScript("OnLeave", W.HideTooltip)
@@ -720,7 +721,7 @@ memberPanel:SetScript("OnMouseWheel", function(_, delta)
 end)
 
 mb.notInGuild = NotInGuild(memberPanel)
-UI.FooterButton({ "members", "alerts" }, "Actualiser", 96, function() G.Request(true) end)
+UI.FooterButton({ "members", "alerts" }, L["Actualiser"], 96, function() G.Request(true) end)
 
 memberPanel.Refresh = function()
   UpdateRights()
@@ -730,13 +731,13 @@ memberPanel.Refresh = function()
   mb.notInGuild:SetShown(info == nil)
   if not info then return end
   mb.name:SetText(info.name)
-  mb.sub:SetText(info.total > 0 and format("%d en ligne · %d membres", info.online, info.total) or "chargement...")
-  mb.rank:SetText(info.myRank and ("Ton rang : " .. info.myRank) or "")
+  mb.sub:SetText(info.total > 0 and format(L["%d en ligne · %d membres"], info.online, info.total) or L["chargement..."])
+  mb.rank:SetText(info.myRank and (L["Ton rang : "] .. info.myRank) or "")
   if info.motd ~= "" then
     mb.motd:SetText(info.motd)
     W.Color(mb.motd, C.white)
   else
-    mb.motd:SetText("Pas de message du jour.")
+    mb.motd:SetText(L["Pas de message du jour."])
     W.Color(mb.motd, C.muted)
   end
   local list = info.members
@@ -747,7 +748,7 @@ memberPanel.Refresh = function()
     row.data = m
     if m then
       local name = ClassName(m.short, m.class)
-      if m.status == 1 then name = name .. Paint(" absent", "muted") end
+      if m.status == 1 then name = name .. Paint(L[" absent"], "muted") end
       row.name:SetText(name)
       row.level:SetText(m.level > 0 and tostring(m.level) or "")
       row.zone:SetText(m.zone)
@@ -756,11 +757,11 @@ memberPanel.Refresh = function()
       row:Hide()
     end
   end
-  mb.scrollInfo:SetText(maxOffset > 0 and "molette pour défiler" or "")
+  mb.scrollInfo:SetText(maxOffset > 0 and L["molette pour défiler"] or "")
 end
 
 memberPanel.Summary = function()
   local info = G.Info()
-  if not info then return "Pas de guilde" end
-  return format("%s : %s en ligne", info.name, Paint(tostring(info.online), "gold"))
+  if not info then return L["Pas de guilde"] end
+  return format(L["%s : %s en ligne"], info.name, Paint(tostring(info.online), "gold"))
 end

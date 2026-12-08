@@ -14,6 +14,7 @@
 ]]
 
 local _, ns = ...
+local L = ns.L
 
 local NAME = "FrenchKiss"
 local LDB = LibStub and LibStub("LibDataBroker-1.1", true)
@@ -34,11 +35,11 @@ local function FillTooltip(tt)
   tt:AddLine("French Kiss", 1, 0.82, 0)
   local nextEvent = ns.Calendar and ns.Calendar.List()[1]
   if nextEvent then
-    tt:AddDoubleLine("Prochaine sortie", nextEvent.title .. " · " .. ns.Calendar.FormatShort(nextEvent.when), 1, 1, 1, 1, 0.82, 0)
+    tt:AddDoubleLine(L["Prochaine sortie"], nextEvent.title .. " · " .. ns.Calendar.FormatShort(nextEvent.when), 1, 1, 1, 1, 0.82, 0)
   end
   local alerts = ns.Guild and ns.Guild.AlertCount() or 0
   if alerts > 0 then
-    tt:AddDoubleLine("Alertes d'inactivité", tostring(alerts), 1, 1, 1, 1, 0.5, 0.25)
+    tt:AddDoubleLine(L["Alertes d'inactivité"], tostring(alerts), 1, 1, 1, 1, 0.5, 0.25)
   end
   if nextEvent or alerts > 0 then tt:AddLine(" ") end
   local t, shown = time(), 0
@@ -50,21 +51,21 @@ local function FillTooltip(tt)
         shown = shown + 1
         local left = ns.ColoredName(ck) .. " · " .. ns.TRACKED[key].short
         if not e.endsAt or e.endsAt <= t then
-          tt:AddDoubleLine(left, "prêt", 1, 1, 1, 0.31, 0.82, 0.54)
+          tt:AddDoubleLine(left, L["prêt"], 1, 1, 1, 0.31, 0.82, 0.54)
         else
           tt:AddDoubleLine(left, ns.FormatDuration(e.endsAt - t), 1, 1, 1, 1, 0.76, 0.33)
         end
       end
     end
   end
-  if shown == 0 then tt:AddLine("Aucune recharge connue pour l'instant.", 0.62, 0.66, 0.72) end
+  if shown == 0 then tt:AddLine(L["Aucune recharge connue pour l'instant."], 0.62, 0.66, 0.72) end
   local mining = ns.Market.Mining()
   if mining.owned > 0 then
     tt:AddLine(" ")
-    tt:AddDoubleLine("Stock de minage", ns.FormatMoney(mining.stock, true), 0.62, 0.66, 0.72, 1, 0.82, 0.3)
+    tt:AddDoubleLine(L["Stock de minage"], ns.FormatMoney(mining.stock, true), 0.62, 0.66, 0.72, 1, 0.82, 0.3)
   end
   tt:AddLine(" ")
-  tt:AddLine("Clic : ouvrir · Clic droit : calendrier · Glisser : déplacer", 0.6, 0.6, 0.6)
+  tt:AddLine(L["Clic : ouvrir · Clic droit : calendrier · Glisser : déplacer"], 0.6, 0.6, 0.6)
 end
 
 local function OnClick(_, button)
@@ -80,7 +81,7 @@ local function Update()
   if not ns.db then return end
   local n = ReadyCount()
   if dataobj then
-    dataobj.text = (n > 0) and (n .. (n > 1 and " prêtes" or " prête")) or "French Kiss"
+    dataobj.text = (n > 0) and (n .. (n > 1 and L[" prêtes"] or L[" prête"])) or "French Kiss"
   end
   if dot then dot:SetShown(n > 0) end
 end

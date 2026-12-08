@@ -1,4 +1,4 @@
-FRENCH KISS 0.6.0 (anciennement Allô CD)
+FRENCH KISS 0.6.1 (anciennement Allô CD)
 L'add-on de la guilde French Kiss, pour WoW Forever. Trois sections, en
 onglets en bas de la fenêtre comme la fiche de personnage :
 - FRENCH KISS : calendrier des raids avec inscriptions, alertes
@@ -6,6 +6,11 @@ onglets en bas de la fenêtre comme la fiche de personnage :
 - ÉCONOMIE : recharges d'arcanite et de tamis à sel de tous tes persos
   (appel téléphonique quand c'est prêt), prix de l'HV, gains par mois, minage ;
 - PVP > ALTERAC : réputation par BG, marques à rendre, chronos des bases.
+
+LANGUE
+L'add-on est en français si ton jeu est en français, et en anglais sinon
+(jeu en anglais ou dans une autre langue). Les commandes existent dans les
+deux langues : /fk calendrier ou /fk calendar, /fk liste ou /fk list, etc.
 
 INSTALLATION (ET PASSAGE D'ALLÔ CD À FRENCH KISS)
 1. Quitte le jeu.

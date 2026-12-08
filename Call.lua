@@ -6,6 +6,7 @@
 ]]
 
 local ADDON_NAME, ns = ...
+local L = ns.L
 
 local floor, sin = math.floor, math.sin
 local format = string.format
@@ -103,9 +104,9 @@ local function MakeButton(text)
   return btn
 end
 
-local laterBtn = MakeButton("Plus tard")
+local laterBtn = MakeButton(L["Plus tard"])
 laterBtn:SetPoint("BOTTOMLEFT", Call, "BOTTOMLEFT", 20, 18)
-local answerBtn = MakeButton("Décrocher")
+local answerBtn = MakeButton(L["Décrocher"])
 answerBtn:SetPoint("BOTTOMRIGHT", Call, "BOTTOMRIGHT", -20, 18)
 
 local function ApplyPoint(dy)
@@ -194,7 +195,7 @@ Call:SetScript("OnUpdate", function(self, elapsed)
   local secs = floor(now - self.startedAt)
   if secs ~= self.shownSecs then
     self.shownSecs = secs
-    kicker:SetText(format("APPEL ENTRANT · %d:%02d", floor(secs / 60), secs % 60))
+    kicker:SetText(format(L["APPEL ENTRANT · %d:%02d"], floor(secs / 60), secs % 60))
   end
 
   if now >= self.nextRing then
@@ -232,17 +233,17 @@ local function IsDue(item)
 end
 
 local function SubText(item)
-  local who = (item.char == ns.charKey) and "ce perso" or ns.ColoredName(item.char)
-  if item.test then return "Appel de test · " .. who end
+  local who = (item.char == ns.charKey) and L["ce perso"] or ns.ColoredName(item.char)
+  if item.test then return L["Appel de test · "] .. who end
   local parts = {}
   local e = GetEntry(item)
   local late = e and (time() - e.endsAt) or 0
-  tinsert(parts, (late >= 60) and ("Prêt depuis " .. ns.FormatDuration(late)) or "Prêt")
+  tinsert(parts, (late >= 60) and (L["Prêt depuis "] .. ns.FormatDuration(late)) or L["Prêt"])
   tinsert(parts, who)
   local c = ns.db.chars[item.char]
   local m = c and c.mats and c.mats[item.cd]
   if m then
-    tinsert(parts, (m.possible > 0) and format("mats ×%d", m.possible) or "|cfff27373sans mats|r")
+    tinsert(parts, (m.possible > 0) and format(L["mats ×%d"], m.possible) or L["|cfff27373sans mats|r"])
   end
   return table.concat(parts, " · ")
 end
@@ -256,8 +257,8 @@ local function ShowCall(item)
   title:SetText(def.name)
   sub:SetText(SubText(item))
   kicker:SetTextColor(0.55, 0.60, 0.66)
-  kicker:SetText("APPEL ENTRANT · 0:00")
-  answerBtn.label:SetText("Décrocher")
+  kicker:SetText(L["APPEL ENTRANT · 0:00"])
+  answerBtn.label:SetText(L["Décrocher"])
 
   local now = GetTime()
   Call.ringing = true
@@ -274,8 +275,8 @@ local function ShowCall(item)
   Animate("in")
 
   if FlashClientIcon then FlashClientIcon() end -- fait clignoter WoW dans la barre des tâches
-  local who = (item.char == ns.charKey) and "sur ce perso" or ("sur " .. ns.ColoredName(item.char))
-  print(ns.PREFIX, format("Allô ? %s disponible %s.", def.name, who))
+  local who = (item.char == ns.charKey) and L["sur ce perso"] or (L["sur "] .. ns.ColoredName(item.char))
+  print(ns.PREFIX, format(L["Allô ? %s disponible %s."], def.name, who))
 end
 
 local function EndCall()
@@ -320,7 +321,7 @@ local function Snooze()
     end
     queued[ItemID(item)] = nil
   end
-  print(ns.PREFIX, format("D'accord, je te rappelle dans %d min.", mins))
+  print(ns.PREFIX, format(L["D'accord, je te rappelle dans %d min."], mins))
   EndCall()
 end
 
@@ -329,7 +330,7 @@ MissCall = function()
   StopRingSound()
   SetAvatarRotation(0)
   for _, r in ipairs(ripples) do r:SetAlpha(0) end
-  kicker:SetText("APPEL MANQUÉ")
+  kicker:SetText(L["APPEL MANQUÉ"])
   kicker:SetTextColor(0.95, 0.45, 0.45)
   answerBtn.label:SetText("OK")
 end

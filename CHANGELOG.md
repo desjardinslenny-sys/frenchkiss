@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+- Version anglaise : l'add-on passe en anglais quand le jeu n'est pas en français (textes, dates, nombres, nom des raids).
+- Commandes aussi en anglais : `/fk calendar`, `/fk alerts`, `/fk list`, `/fk help`…
+
 ## 0.6.0 : Allô CD devient French Kiss
 - Nouveau nom : French Kiss, avec la commande `/fk` (`/allo` marche encore). Les données d'Allô CD sont reprises si tu renommes ton fichier de sauvegarde.
 - Menu réordonné : French Kiss, Économie, PvP.

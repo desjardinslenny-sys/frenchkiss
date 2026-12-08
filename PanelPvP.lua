@@ -5,6 +5,7 @@
 ]]
 
 local _, ns = ...
+local L = ns.L
 local W, UI = ns.W, ns.UI
 local C, Paint = W.C, W.Paint
 
@@ -40,36 +41,36 @@ local function Hint(parent)
 end
 
 -- Boutons du pied
-local overlayBtn = UI.FooterButton(PVP_VIEWS, "Overlay : oui", 110, function()
+local overlayBtn = UI.FooterButton(PVP_VIEWS, L["Overlay : oui"], 110, function()
   ns.db.settings.avOverlay = not ns.db.settings.avOverlay
   ns.Fire("PVP_CHANGED")
 end)
 overlayBtn:SetScript("OnEnter", function(self)
-  W.Tooltip(self, { "Overlay en BG", "Petit cadre avec les chronos des bases et la réputation du BG, affiché seulement dans la Vallée d'Alterac." }, "ANCHOR_TOP")
+  W.Tooltip(self, { L["Overlay en BG"], L["Petit cadre avec les chronos des bases et la réputation du BG, affiché seulement dans la Vallée d'Alterac."] }, "ANCHOR_TOP")
 end)
 overlayBtn:SetScript("OnLeave", W.HideTooltip)
 
-local previewBtn = UI.FooterButton(PVP_VIEWS, "Aperçu en BG", 110, function()
+local previewBtn = UI.FooterButton(PVP_VIEWS, L["Aperçu en BG"], 110, function()
   P.StartPreview()
   ns.ShowSection("pvp", 1, 2)
 end)
 previewBtn:SetScript("OnEnter", function(self)
-  W.Tooltip(self, { "Aperçu en BG", "Affiche 45 s de chronos fictifs, dans cette fenêtre et dans l'overlay, pour le placer où tu veux (glisse son titre)." }, "ANCHOR_TOP")
+  W.Tooltip(self, { L["Aperçu en BG"], L["Affiche 45 s de chronos fictifs, dans cette fenêtre et dans l'overlay, pour le placer où tu veux (glisse son titre)."] }, "ANCHOR_TOP")
 end)
 previewBtn:SetScript("OnLeave", W.HideTooltip)
 
 local function UpdatePvPControls()
-  overlayBtn:SetText(ns.db.settings.avOverlay and "Overlay : oui" or "Overlay : non")
+  overlayBtn:SetText(ns.db.settings.avOverlay and L["Overlay : oui"] or L["Overlay : non"])
   previewBtn:SetActive(P.preview == nil and not P.inAV)
 end
 
 local function PvPSummary()
   local gain = P.SessionGain()
   local bgs, leftRep = P.ToExalted()
-  if gain then return "Ce BG : " .. Paint(SignedRep(gain) .. " rép", "gold") end
-  if leftRep and leftRep <= 0 then return Paint("Exalté", "green") .. " à Alterac" end
-  if bgs and bgs > 0 then return "Exalté dans " .. Paint(format("≈ %d BG", bgs), "gold") end
-  return "Réputation d'Alterac"
+  if gain then return L["Ce BG : "] .. Paint(SignedRep(gain) .. L[" rép"], "gold") end
+  if leftRep and leftRep <= 0 then return Paint(L["Exalté"], "green") .. L[" à Alterac"] end
+  if bgs and bgs > 0 then return L["Exalté dans "] .. Paint(format(L["≈ %d BG"], bgs), "gold") end
+  return L["Réputation d'Alterac"]
 end
 
 ---------------------------------------------------------------------------
@@ -82,7 +83,7 @@ local HISTORY_ROWS = 9
 
 local repCard = W.Inset(repPanel, PAD, -2, 254, CARD_H)
 repCard:EnableMouse(true)
-W.Label(repCard, "Réputation", 14, -12)
+W.Label(repCard, L["Réputation"], 14, -12)
 rp.faction = W.Font(repCard, "GameFontHighlight", C.white)
 rp.faction:SetPoint("TOPLEFT", 14, -30)
 
@@ -106,10 +107,10 @@ rp.barSub:SetWidth(BAR_W)
 rp.barSub:SetWordWrap(false)
 
 W.Divider(repCard, -114)
-rp.k1, rp.v1 = KV(repCard, -126, "Dernier BG")
-rp.k2, rp.v2 = KV(repCard, -150, "Moyenne par BG")
-rp.k3, rp.v3 = KV(repCard, -174, "Par heure de BG")
-rp.k4, rp.v4 = KV(repCard, -198, "Exalté dans")
+rp.k1, rp.v1 = KV(repCard, -126, L["Dernier BG"])
+rp.k2, rp.v2 = KV(repCard, -150, L["Moyenne par BG"])
+rp.k3, rp.v3 = KV(repCard, -174, L["Par heure de BG"])
+rp.k4, rp.v4 = KV(repCard, -198, L["Exalté dans"])
 
 rp.foot = W.Font(repCard, "GameFontDisableSmall", nil)
 rp.foot:SetPoint("BOTTOMLEFT", 14, 12)
@@ -118,33 +119,33 @@ rp.foot:SetWordWrap(false)
 
 repCard:SetScript("OnEnter", function(self)
   GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-  GameTooltip:AddLine("Alterac · tous tes persos", 1, 0.82, 0)
+  GameTooltip:AddLine(L["Alterac · tous tes persos"], 1, 0.82, 0)
   local any = false
   for _, ck in ipairs(ns.SortedChars()) do
     local av = ns.db.chars[ck].av
     if av and av.rep then
       any = true
       local right = format("%s · %s", P.StandingLabel(av.reaction), ns.Thousands(av.rep))
-      if av.marks and av.marks > 0 then right = right .. format(" · %d marques", av.marks) end
+      if av.marks and av.marks > 0 then right = right .. format(L[" · %d marques"], av.marks) end
       GameTooltip:AddDoubleLine(ns.ColoredName(ck), right, 1, 1, 1, 1, 1, 1)
     end
   end
-  if not any then GameTooltip:AddLine("Connecte tes persos une fois pour les voir ici.", 1, 1, 1, true) end
+  if not any then GameTooltip:AddLine(L["Connecte tes persos une fois pour les voir ici."], 1, 1, 1, true) end
   GameTooltip:AddLine(" ")
-  GameTooltip:AddLine("Réputation mesurée entre l'entrée et la sortie du BG.", C.muted[1], C.muted[2], C.muted[3], true)
+  GameTooltip:AddLine(L["Réputation mesurée entre l'entrée et la sortie du BG."], C.muted[1], C.muted[2], C.muted[3], true)
   GameTooltip:Show()
 end)
 repCard:SetScript("OnLeave", W.HideTooltip)
 
 local marksCard = W.Inset(repPanel, PAD + 266, -2, 262, CARD_H)
-W.Label(marksCard, "Marques d'Alterac", 14, -12)
+W.Label(marksCard, L["Marques d'Alterac"], 14, -12)
 rp.markIcon = W.Icon(marksCard, 36)
 rp.markIcon:SetPoint("TOPLEFT", 14, -32)
 rp.marks = W.Font(marksCard, "GameFontHighlightLarge", C.white)
 rp.marks:SetPoint("TOPLEFT", rp.markIcon, "TOPRIGHT", 10, -2)
 rp.marksSub = W.Font(marksCard, "GameFontDisableSmall", nil)
 rp.marksSub:SetPoint("BOTTOMLEFT", rp.markIcon, "BOTTOMRIGHT", 10, 2)
-rp.k5, rp.v5 = KV(marksCard, -82, "À rendre")
+rp.k5, rp.v5 = KV(marksCard, -82, L["À rendre"])
 
 local repEdit = W.Edit(marksCard, 80, 9)
 repEdit:SetJustifyH("CENTER")
@@ -189,15 +190,15 @@ rp.ratio:SetScript("OnClick", function(self, button)
 end)
 rp.ratio:SetScript("OnEnter", function(self)
   W.Color(self.label, C.white)
-  W.Tooltip(self, { "Barème des marques",
-    "Réputation donnée par une remise de marques au PNJ d'Alterac.",
-    "Relevé tout seul la première fois que tu rends des marques.",
-    "Clic : saisir « marques / réputation » (ex. 3 / 250). Clic droit : 3 / 250." })
+  W.Tooltip(self, { L["Barème des marques"],
+    L["Réputation donnée par une remise de marques au PNJ d'Alterac."],
+    L["Relevé tout seul la première fois que tu rends des marques."],
+    L["Clic : saisir « marques / réputation » (ex. 3 / 250). Clic droit : 3 / 250."] })
 end)
 rp.ratio:SetScript("OnLeave", function(self) W.Color(self.label, C.gold); W.HideTooltip() end)
 
 W.Divider(marksCard, -126)
-W.Label(marksCard, "Derniers BG", 14, -136, "GameFontNormalSmall")
+W.Label(marksCard, L["Derniers BG"], 14, -136, "GameFontNormalSmall")
 for i = 1, HISTORY_ROWS do
   local y = -154 - (i - 1) * 17
   local h = {}
@@ -213,10 +214,10 @@ rp.histEmpty = W.Font(marksCard, "GameFontDisableSmall", nil)
 rp.histEmpty:SetPoint("TOPLEFT", 14, -156)
 rp.histEmpty:SetWidth(234)
 rp.histEmpty:SetSpacing(2)
-rp.histEmpty:SetText("Aucun BG enregistré pour l'instant. Lance une Vallée d'Alterac : je compte la réputation de l'entrée à la sortie.")
+rp.histEmpty:SetText(L["Aucun BG enregistré pour l'instant. Lance une Vallée d'Alterac : je compte la réputation de l'entrée à la sortie."])
 
 local repHint = Hint(repPanel)
-repHint:SetText("Survole la réputation pour voir tes autres persos · seuil d'Exalté : 42 000")
+repHint:SetText(L["Survole la réputation pour voir tes autres persos · seuil d'Exalté : 42 000"])
 
 repPanel.Refresh = function()
   UpdatePvPControls()
@@ -235,17 +236,17 @@ repPanel.Refresh = function()
     if exalted or not (bottom and top) or top <= bottom then
       rp.bar:SetValue(1)
       rp.ghost:SetValue(1)
-      rp.barText:SetText(exalted and "Exalté" or ns.Thousands(cur))
-      rp.barSub:SetText(exalted and "Tout est débloqué." or "")
+      rp.barText:SetText(exalted and L["Exalté"] or ns.Thousands(cur))
+      rp.barSub:SetText(exalted and L["Tout est débloqué."] or "")
     else
       local span = top - bottom
       rp.bar:SetValue((cur - bottom) / span)
       rp.ghost:SetValue(min(1, (cur + marksRep - bottom) / span))
       rp.barText:SetText(format("%s / %s", ns.Thousands(cur - bottom), ns.Thousands(span)))
       if marksRep > 0 then
-        rp.barSub:SetText(Paint("+" .. ns.Thousands(marksRep), "green") .. " en rendant tes marques")
+        rp.barSub:SetText(Paint("+" .. ns.Thousands(marksRep), "green") .. L[" en rendant tes marques"])
       else
-        rp.barSub:SetText(format("%s avant le niveau suivant", ns.Thousands(top - cur)))
+        rp.barSub:SetText(format(L["%s avant le niveau suivant"], ns.Thousands(top - cur)))
       end
     end
   else
@@ -253,23 +254,23 @@ repPanel.Refresh = function()
     rp.bar:SetValue(0)
     rp.ghost:SetValue(0)
     rp.barText:SetText("")
-    rp.barSub:SetText("Réputation pas encore lisible.")
+    rp.barSub:SetText(L["Réputation pas encore lisible."])
   end
 
   local st = P.Stats(av)
   local gain, elapsed = P.SessionGain()
   if gain then
-    rp.k1:SetText("Ce BG · en cours " .. ns.FormatClock(elapsed or 0))
+    rp.k1:SetText(L["Ce BG · en cours "] .. ns.FormatClock(elapsed or 0))
     rp.v1:SetText(SignedRep(gain))
     W.Color(rp.v1, C.gold)
   elseif st.last then
     local l = st.last
-    local res = (l.win == true and " · victoire") or (l.win == false and " · défaite") or ""
-    rp.k1:SetText("Dernier BG" .. res)
+    local res = (l.win == true and L[" · victoire"]) or (l.win == false and L[" · défaite"]) or ""
+    rp.k1:SetText(L["Dernier BG"] .. res)
     rp.v1:SetText(SignedRep(l.rep))
     W.Color(rp.v1, l.rep >= 0 and C.green or C.red)
   else
-    rp.k1:SetText("Dernier BG")
+    rp.k1:SetText(L["Dernier BG"])
     rp.v1:SetText("-")
     W.Color(rp.v1, C.muted)
   end
@@ -280,37 +281,37 @@ repPanel.Refresh = function()
 
   local bgs, leftRep = P.ToExalted(av)
   if leftRep and leftRep <= 0 then
-    rp.v4:SetText("atteint")
+    rp.v4:SetText(L["atteint"])
     W.Color(rp.v4, C.green)
   elseif bgs == 0 then
-    rp.v4:SetText("rends tes marques")
+    rp.v4:SetText(L["rends tes marques"])
     W.Color(rp.v4, C.green)
   elseif bgs then
-    rp.v4:SetText(format("≈ %d BG", bgs))
+    rp.v4:SetText(format(L["≈ %d BG"], bgs))
     W.Color(rp.v4, C.gold)
   else
-    rp.v4:SetText(leftRep and (ns.Thousands(leftRep) .. " rép") or "-")
+    rp.v4:SetText(leftRep and (ns.Thousands(leftRep) .. L[" rép"]) or "-")
     W.Color(rp.v4, C.muted)
   end
-  rp.foot:SetText(st.count > 0 and format("Sur %d BG · %d victoire%s", st.count, st.wins, st.wins > 1 and "s" or "")
-    or "La moyenne apparaît après ton premier BG.")
+  rp.foot:SetText(st.count > 0 and format(L["Sur %d BG · %d victoire%s"], st.count, st.wins, st.wins > 1 and "s" or "")
+    or L["La moyenne apparaît après ton premier BG."])
 
   rp.markIcon:SetTexture(ns.ItemIcon(P.MARK_ID))
   rp.marks:SetText(ns.Thousands(marks))
-  rp.marksSub:SetText(marks > 1 and "marques en sacs et en banque" or "marque en sacs et en banque")
-  rp.k5:SetText(turnIns > 0 and format("À rendre · %d remise%s", turnIns, turnIns > 1 and "s" or "") or "À rendre")
-  rp.v5:SetText(marksRep > 0 and (SignedRep(marksRep) .. " rép") or "-")
+  rp.marksSub:SetText(marks > 1 and L["marques en sacs et en banque"] or L["marque en sacs et en banque"])
+  rp.k5:SetText(turnIns > 0 and format(L["À rendre · %d remise%s"], turnIns, turnIns > 1 and "s" or "") or L["À rendre"])
+  rp.v5:SetText(marksRep > 0 and (SignedRep(marksRep) .. L[" rép"]) or "-")
   W.Color(rp.v5, marksRep > 0 and C.green or C.muted)
   local m, r, auto = P.TurnIn()
-  rp.ratio.label:SetText(format("Barème : %d marque%s = %d rép%s", m, m > 1 and "s" or "", r, auto and " (relevé en jeu)" or ""))
+  rp.ratio.label:SetText(format(L["Barème : %d marque%s = %d rép%s"], m, m > 1 and "s" or "", r, auto and L[" (relevé en jeu)"] or ""))
 
   local h = st.history
   rp.histEmpty:SetShown(#h == 0)
   for i, line in ipairs(rp.hist) do
     local e = h[i]
     if e then
-      line.date:SetText(date("%d/%m %H:%M", e.t))
-      local res = (e.win == true and Paint("Victoire", "green")) or (e.win == false and Paint("Défaite", "red")) or "Fini"
+      line.date:SetText(date(L["%d/%m %H:%M"], e.t))
+      local res = (e.win == true and Paint(L["Victoire"], "green")) or (e.win == false and Paint(L["Défaite"], "red")) or L["Fini"]
       line.result:SetText(res .. Paint(" · " .. ns.FormatClock(e.dur or 0), "muted"))
       line.rep:SetText(SignedRep(e.rep))
       W.Color(line.rep, e.rep >= 0 and C.green or C.red)
@@ -330,7 +331,7 @@ local bz = { cols = {} }
 
 local strip = W.Inset(basesPanel, PAD, -2, UI.W, 54)
 strip:EnableMouse(true)
-W.Label(strip, "Renforts des généraux", 12, -10, "GameFontNormalSmall")
+W.Label(strip, L["Renforts des généraux"], 12, -10, "GameFontNormalSmall")
 
 local function Dots(x, name, rgb)
   local fs = W.Font(strip, "GameFontHighlightSmall", C.white)
@@ -351,15 +352,15 @@ bz.drek = Dots(176, "Drek'Thar", FACTION_RGB.Horde)
 
 local buffLabel = W.Font(strip, "GameFontNormalSmall", nil, "RIGHT")
 buffLabel:SetPoint("TOPRIGHT", -12, -10)
-buffLabel:SetText("Fin du renfort")
+buffLabel:SetText(L["Fin du renfort"])
 bz.buff = W.Font(strip, "GameFontHighlight", C.white, "RIGHT")
 bz.buff:SetPoint("TOPRIGHT", -12, -28)
 
 strip:SetScript("OnEnter", function(self)
-  W.Tooltip(self, { "Renforts des généraux",
-    "Sur Forever, Vanndar et Drek'Thar ont un renfort par base encore debout (+60 % au total).",
-    "Chaque fortin (Alliance) ou tour (Horde) détruit en retire un.",
-    "Le renfort se dissipe 20 min après le début de la partie." })
+  W.Tooltip(self, { L["Renforts des généraux"],
+    L["Sur Forever, Vanndar et Drek'Thar ont un renfort par base encore debout (+60 % au total)."],
+    L["Chaque fortin (Alliance) ou tour (Horde) détruit en retire un."],
+    L["Le renfort se dissipe 20 min après le début de la partie."] })
 end)
 strip:SetScript("OnLeave", W.HideTooltip)
 
@@ -378,8 +379,8 @@ end
 
 local NODE_ROWS, NODE_ROW_H, NODE_W = 7, 30, 234
 local COLS = {
-  { title = "À défendre", empty = "Rien à défendre pour l'instant." },
-  { title = "On attaque", empty = "Aucune prise de notre camp." },
+  { title = L["À défendre"], empty = L["Rien à défendre pour l'instant."] },
+  { title = L["On attaque"], empty = L["Aucune prise de notre camp."] },
 }
 
 local function NodeRowTooltip(row)
@@ -387,14 +388,14 @@ local function NodeRowTooltip(row)
   if not n then return end
   GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
   GameTooltip:AddLine(n.name, 1, 0.82, 0)
-  local who = (n.side == "Horde") and "la Horde" or "l'Alliance"
+  local who = (n.side == "Horde") and L["la Horde"] or L["l'Alliance"]
   if n.kind == "gy" then
-    GameTooltip:AddLine("Cimetière en cours de prise par " .. who .. ".", 1, 1, 1, true)
+    GameTooltip:AddLine(L["Cimetière en cours de prise par "] .. who .. ".", 1, 1, 1, true)
   else
-    GameTooltip:AddLine("Assaut de " .. who .. " : la base explose à la fin du chrono, sauf si elle est reprise.", 1, 1, 1, true)
+    GameTooltip:AddLine(L["Assaut de "] .. who .. L[" : la base explose à la fin du chrono, sauf si elle est reprise."], 1, 1, 1, true)
   end
   if n.unknown then
-    GameTooltip:AddLine("Prise lancée avant ton arrivée : temps restant inconnu.", C.muted[1], C.muted[2], C.muted[3], true)
+    GameTooltip:AddLine(L["Prise lancée avant ton arrivée : temps restant inconnu."], C.muted[1], C.muted[2], C.muted[3], true)
   end
   GameTooltip:Show()
 end
@@ -438,11 +439,11 @@ bz.hint:SetPoint("BOTTOMLEFT", basesPanel, "BOTTOMLEFT", PAD + 2, 6)
 bz.hint:SetWidth(300)
 bz.hint:SetWordWrap(false)
 
-local warnCheck = W.Check(basesPanel, "Alerte 1 min avant une perte")
+local warnCheck = W.Check(basesPanel, L["Alerte 1 min avant une perte"])
 warnCheck:SetPoint("BOTTOMLEFT", basesPanel, "BOTTOMRIGHT", -196, 1)
 warnCheck:SetScript("OnClick", function(self) ns.db.settings.avWarn = self:GetChecked() and true or false end)
 warnCheck:SetScript("OnEnter", function(self)
-  W.Tooltip(self, { "Alerte avant la perte d'une base", "Message d'alerte et son quand une de nos tours, un de nos fortins ou un de nos cimetières tombe dans moins d'une minute." })
+  W.Tooltip(self, { L["Alerte avant la perte d'une base"], L["Message d'alerte et son quand une de nos tours, un de nos fortins ou un de nos cimetières tombe dans moins d'une minute."] })
 end)
 warnCheck:SetScript("OnLeave", W.HideTooltip)
 
@@ -458,7 +459,7 @@ local function FillNodeRow(row, n)
     row.bar:SetValue(max(0, min(1, n.remaining / n.total)))
     row.bar:Show()
   else
-    row.time:SetText("en cours")
+    row.time:SetText(L["en cours"])
     W.Color(row.time, C.muted)
     row.bar:Hide()
   end
@@ -474,16 +475,16 @@ basesPanel.Refresh = function()
 
   local clock, buffLeft = P.MatchClock()
   if not active then
-    bz.buff:SetText("hors BG")
+    bz.buff:SetText(L["hors BG"])
     W.Color(bz.buff, C.muted)
   elseif not clock then
-    bz.buff:SetText("en attente du début")
+    bz.buff:SetText(L["en attente du début"])
     W.Color(bz.buff, C.sub)
   elseif buffLeft > 0 then
-    bz.buff:SetText(ns.FormatClock(buffLeft) .. Paint("  ·  partie " .. ns.FormatClock(clock), "muted"))
+    bz.buff:SetText(ns.FormatClock(buffLeft) .. Paint(L["  ·  partie "] .. ns.FormatClock(clock), "muted"))
     W.Color(bz.buff, C.white)
   else
-    bz.buff:SetText("dissipé" .. Paint("  ·  partie " .. ns.FormatClock(clock), "muted"))
+    bz.buff:SetText(L["dissipé"] .. Paint(L["  ·  partie "] .. ns.FormatClock(clock), "muted"))
     W.Color(bz.buff, C.green)
   end
 
@@ -501,13 +502,13 @@ basesPanel.Refresh = function()
   end
 
   if P.preview then
-    bz.hint:SetText("Aperçu : données fictives pendant 45 secondes.")
+    bz.hint:SetText(L["Aperçu : données fictives pendant 45 secondes."])
   elseif not active then
-    bz.hint:SetText("Les chronos s'affichent pendant une Vallée d'Alterac.")
+    bz.hint:SetText(L["Les chronos s'affichent pendant une Vallée d'Alterac."])
   elseif P.log[1] then
     bz.hint:SetText(format("%s · %s", date("%H:%M", P.log[1].t), P.log[1].text))
   else
-    bz.hint:SetText("Prise et destruction des bases en 5 min sur Forever.")
+    bz.hint:SetText(L["Prise et destruction des bases en 5 min sur Forever."])
   end
   warnCheck:SetChecked(ns.db.settings.avWarn and true or false)
 end

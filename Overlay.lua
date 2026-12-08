@@ -6,6 +6,7 @@
 ]]
 
 local _, ns = ...
+local L = ns.L
 
 local floor, max, min = math.floor, math.max, math.min
 local format = string.format
@@ -68,7 +69,7 @@ end)
 head:SetScript("OnEnter", function(self)
   GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
   GameTooltip:AddLine("French Kiss · Alterac", 1, 1, 1)
-  GameTooltip:AddLine("Glisser : déplacer · /fk overlay off : masquer", MUTED[1], MUTED[2], MUTED[3])
+  GameTooltip:AddLine(L["Glisser : déplacer · /fk overlay off : masquer"], MUTED[1], MUTED[2], MUTED[3])
   GameTooltip:Show()
 end)
 head:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -119,15 +120,15 @@ buffLine:SetWordWrap(false)
 
 local empty = Font(O, "GameFontHighlightSmall", MUTED)
 empty:SetPoint("TOPLEFT", O, "TOPLEFT", 8, -HEAD_H - 6)
-empty:SetText("Aucune base en jeu")
+empty:SetText(L["Aucune base en jeu"])
 
 local function Update()
   local P = ns.PvP
   local gain = P.SessionGain()
   if P.preview then
-    repText:SetText("aperçu")
+    repText:SetText(ns.IS_FR and "aperçu" or "preview")
   elseif gain then
-    repText:SetText(format("%s%s rép", gain >= 0 and "+" or "", ns.Thousands(gain)))
+    repText:SetText(format(L["%s%s rép"], gain >= 0 and "+" or "", ns.Thousands(gain)))
   else
     repText:SetText("")
   end
@@ -171,7 +172,7 @@ local function Update()
   if clock and buffLeft and buffLeft > 0 then
     buffLine:ClearAllPoints()
     buffLine:SetPoint("TOPLEFT", O, "TOPLEFT", 8, -HEAD_H - body - 2)
-    buffLine:SetText("Renfort des généraux · " .. ns.FormatClock(buffLeft))
+    buffLine:SetText(L["Renfort des généraux · "] .. ns.FormatClock(buffLeft))
     buffLine:Show()
     body = body + 18
   else

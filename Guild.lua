@@ -9,6 +9,7 @@
 ]]
 
 local _, ns = ...
+local L = ns.L
 local G = {}
 ns.Guild = G
 
@@ -156,7 +157,7 @@ function G.Info()
   local guildName, myRank = GetGuildInfo("player")
   local total, online = Counts()
   local info = {
-    name = Clean(guildName) or "Guilde",
+    name = Clean(guildName) or L["Guilde"],
     myRank = Clean(myRank),
     total = total,
     online = online,
@@ -215,7 +216,7 @@ local function ScanAlerts()
   end
   if #list > 0 and ns.db.settings.inactiveChat and G.CanManage() then
     tsort(list)
-    print(ns.PREFIX, format("%d membre%s sans connexion depuis %d jours : %s. /fk alertes",
+    print(ns.PREFIX, format(L["%d membre%s sans connexion depuis %d jours : %s. /fk alertes"],
       #list, #list > 1 and "s" or "", limit, tconcat(list, ", ")))
   end
 end

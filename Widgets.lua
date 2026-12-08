@@ -7,6 +7,7 @@
 ]]
 
 local _, ns = ...
+local L = ns.L
 local W = {}
 ns.W = W
 

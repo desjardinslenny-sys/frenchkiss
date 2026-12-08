@@ -3,7 +3,9 @@
 # French Kiss
 
 L'add-on de la guilde **French Kiss** pour **World of Warcraft : Forever** (interface 16001).
-Anciennement *Allô CD*.
+Anciennement *Allô CD*. En français si le jeu est en français, en anglais sinon.
+
+> **English** — French Kiss is the guild add-on of *French Kiss* for WoW Forever: raid calendar (10, 20, 40) with in-game sign-ups using your class, spec and role, inactivity alerts, Arcanite and Salt Shaker cooldowns for every character with a phone call when ready, auction house prices, mining value, and Alterac Valley reputation and base timers. The add-on switches to English automatically when your game client is not in French. Commands: `/fk`, `/fk calendar`, `/fk alerts`, `/fk help`.
 
 ## Fonctionnalités
 
@@ -44,7 +46,7 @@ Pour le calendrier, **chaque membre doit avoir l'add-on** : les événements et 
 | `/fk officiers <rang>` | rangs qui gèrent le calendrier (chef de guilde) |
 | `/fk test` | simule un appel |
 | `/fk scan` | scanne les prix (hôtel des ventes ouvert) |
-| `/fk aide` | toutes les commandes |
+| `/fk aide` (`/fk help`) | toutes les commandes |
 
 Le détail complet est dans [LISEZMOI.txt](LISEZMOI.txt) et l'historique dans [CHANGELOG.md](CHANGELOG.md).
 
@@ -53,6 +55,7 @@ Le détail complet est dans [LISEZMOI.txt](LISEZMOI.txt) et l'historique dans [C
 | Fichier | Rôle |
 |---|---|
 | `FrenchKiss.toc` | déclaration de l'add-on pour le jeu |
+| `Locale.lua` | traduction anglaise (activée si le jeu n'est pas en français) |
 | `Core.lua` | données du compte, recharges, matériaux, commandes |
 | `Widgets.lua` | éléments d'interface au style de WoW (modèles de Blizzard) |
 | `UI.lua` | fenêtre principale, onglets, pied |

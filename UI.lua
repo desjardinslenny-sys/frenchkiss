@@ -10,6 +10,7 @@
 ]]
 
 local _, ns = ...
+local L = ns.L
 local W = ns.W
 local C, Paint = W.C, W.Paint
 
@@ -26,8 +27,8 @@ UI.H = 348          -- hauteur d'un panneau
 UI.CARD_H = 314     -- hauteur des encarts (laisse une ligne d'aide en bas)
 
 UI.SECTIONS = {
-  { key = "guild", label = "French Kiss", tabs = { "calendar", "alerts", "members" }, labels = { "Calendrier", "Alertes", "Membres" } },
-  { key = "eco",   label = "Économie",    tabs = { "recharges", "gains", "mining" },  labels = { "Recharges", "Gains", "Minage" } },
+  { key = "guild", label = "French Kiss", tabs = { "calendar", "alerts", "members" }, labels = { L["Calendrier"], L["Alertes"], L["Membres"] } },
+  { key = "eco",   label = L["Économie"],    tabs = { "recharges", "gains", "mining" },  labels = { L["Recharges"], L["Gains"], L["Minage"] } },
   { key = "pvp",   label = "PvP",         tabs = { "alterac" },                       labels = { "Alterac" } },
 }
 local SECTIONS = UI.SECTIONS
@@ -120,7 +121,7 @@ for i, sec in ipairs(SECTIONS) do
 end
 
 -- PvP · Alterac : réputation ou bases (à droite)
-local avTabs = W.TopTabs(Main, { "Réputation", "Bases" }, function(j)
+local avTabs = W.TopTabs(Main, { L["Réputation"], L["Bases"] }, function(j)
   state.avView = j
   ShowViews()
   Refresh()
@@ -179,8 +180,8 @@ local labelCache = {}
 local function UpdateLabels()
   local cal, alerts = ns.Calendar.Unanswered(), ns.Guild.AlertCount()
   local wanted = {
-    cal > 0 and format("Calendrier (%d)", cal) or "Calendrier",
-    alerts > 0 and format("Alertes (%d)", alerts) or "Alertes",
+    cal > 0 and format(L["Calendrier (%d)"], cal) or L["Calendrier"],
+    alerts > 0 and format(L["Alertes (%d)"], alerts) or L["Alertes"],
   }
   for i, text in ipairs(wanted) do
     if labelCache[i] ~= text then

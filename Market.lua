@@ -12,6 +12,7 @@
 ]]
 
 local _, ns = ...
+local L = ns.L
 
 local floor, min = math.floor, math.min
 local tinsert, tremove, tsort = table.insert, table.remove, table.sort
@@ -234,7 +235,7 @@ local function Done()
   if timer then timer:Cancel(); timer = nil end
   ns.db.lastScan = time()
   local mining = M.Mining()
-  print(ns.PREFIX, string.format("scan terminé : %d prix sur %d. Stock de minage : %s.",
+  print(ns.PREFIX, string.format(L["scan terminé : %d prix sur %d. Stock de minage : %s."],
     found, n, ns.FormatMoney(mining.stock, true)))
   ns.Fire("SCAN_PROGRESS")
   ns.Fire("DATA_CHANGED")
@@ -286,7 +287,7 @@ function M.StartScan(auto)
   for _, id in ipairs(SCAN_LIST) do tinsert(queue, id) end
   total, found = #queue, 0
   if auto then
-    print(ns.PREFIX, string.format("scan automatique des prix (%d objets, environ %d s)...", total, math.ceil(total * 0.45)))
+    print(ns.PREFIX, string.format(L["scan automatique des prix (%d objets, environ %d s)..."], total, math.ceil(total * 0.45)))
   end
   ns.Fire("SCAN_PROGRESS")
   Next()
