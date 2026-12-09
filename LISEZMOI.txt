@@ -1,4 +1,4 @@
-FRENCH KISS 0.7.0 (anciennement Allô CD)
+FRENCH KISS @project-version@ (anciennement Allô CD)
 L'add-on de la guilde French Kiss, pour WoW Forever. Trois sections, en
 onglets en bas de la fenêtre comme la fiche de personnage :
 - FRENCH KISS : calendrier des raids avec inscriptions, alertes
