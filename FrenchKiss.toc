@@ -3,7 +3,7 @@
 ## Notes: French Kiss guild add-on: raid calendar with sign-ups, inactivity alerts, economy (Arcanite and Salt Shaker cooldowns with a phone call, AH prices, mining) and Alterac PvP.
 ## Notes-frFR: Guilde French Kiss : calendrier des raids avec inscriptions, alertes d'inactivité, économie (recharges d'arcanite et de tamis à sel avec appel, prix de l'HV, minage) et PvP Alterac.
 ## Author: French Kiss
-## Version: 0.7.0
+## Version: 0.7.1
 ## IconTexture: Interface\AddOns\FrenchKiss\Textures\Icon
 ## SavedVariables: FrenchKiss_DB, AlloCD_DB
 ## AddonCompartmentFunc: FrenchKiss_Compartment

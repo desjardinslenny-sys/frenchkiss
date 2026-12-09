@@ -135,14 +135,12 @@ function G.IsOfficerRank(idx)
 end
 
 -- Le perso connecté peut-il gérer le calendrier ?
+-- Seul le rang compte : c'est la seule chose que les autres membres peuvent
+-- vérifier (le droit « officier » d'un autre joueur n'est pas lisible), sinon
+-- un événement créé ici serait ignoré par toute la guilde.
 function G.CanManage()
   if not G.InGuild() then return false end
-  if G.IsOfficerRank(G.MyRankIndex()) then return true end
-  if C_GuildInfo and C_GuildInfo.IsGuildOfficer then
-    local v = SafeCall(C_GuildInfo.IsGuildOfficer)
-    if v == true then return true end
-  end
-  return false
+  return G.IsOfficerRank(G.MyRankIndex())
 end
 
 -- Un autre membre est-il officier (d'après la liste de guilde) ?

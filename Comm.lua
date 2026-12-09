@@ -25,11 +25,20 @@ local nextId = 0
 
 local IsSecret = ns.IsSecret
 
+-- Coupe à maxLen octets sans laisser un caractère UTF-8 à moitié (« é » = 2 octets)
+function Comm.Truncate(s, maxLen)
+  if #s <= maxLen then return s end
+  local i = maxLen + 1
+  -- recule tant que l'octet qui suit la coupe est la suite d'un caractère (10xxxxxx)
+  while i > 1 and s:byte(i) and s:byte(i) >= 0x80 and s:byte(i) < 0xC0 do i = i - 1 end
+  return (s:sub(1, i - 1):gsub("%s+$", ""))
+end
+
 -- Nettoie un texte saisi : pas de séparateurs ni de codes d'échappement « | »
 function Comm.Clean(s, maxLen)
   s = tostring(s or "")
   s = s:gsub("[%c|;]", " "):gsub("^%s+", ""):gsub("%s+$", "")
-  if maxLen and #s > maxLen then s = s:sub(1, maxLen) end
+  if maxLen and #s > maxLen then s = Comm.Truncate(s, maxLen) end
   return s
 end
 
