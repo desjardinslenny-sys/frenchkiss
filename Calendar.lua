@@ -35,6 +35,8 @@ Cal.PRESETS = {
 }
 
 local KEEP_AFTER = 2 * 86400 -- un événement passé reste visible 2 jours
+-- inscriptions reçues avant leur événement : [id] = { {champs, expéditeur, relais, heure}, ... }
+local early, EARLY_MAX, EARLY_KEEP = {}, 40, 600
 
 -- Rôle de chaque arbre de talents (ordre du jeu)
 local ROLE_BY_TREE = {
@@ -205,6 +207,10 @@ function Cal.Roster(e)
 end
 
 local function Prune()
+  local now0 = GetTime()
+  for id, list in pairs(early) do
+    if now0 - list[1][4] > EARLY_KEEP then early[id] = nil end
+  end
   local evs = Events()
   if not evs then return end
   local now = G.Now()
@@ -298,6 +304,7 @@ end
 -- Réception
 ---------------------------------------------------------------------------
 local waiting = {} -- événements reçus avant d'avoir lu la liste de guilde
+local ApplySignups
 
 local function ApplyEvent(f, sender, relay)
   local evs = Events()
@@ -314,22 +321,40 @@ local function ApplyEvent(f, sender, relay)
   if not officer then return end              -- seuls les officiers créent des événements
   if not relay and sender ~= by then return end
   local e = evs[id]
-  if e and (e.upd or 0) >= upd then return end
+  if e then
+    local mine = e.upd or 0
+    -- même seconde : le nom le plus grand gagne, pour que tout le monde garde la même version
+    if mine > upd or (mine == upd and (e.by or "") >= by) then return end
+  end
   local isNew = not e
   e = e or { id = id, signups = {} }
   e.upd, e.when, e.size, e.author, e.by, e.del = upd, when, (size == 10 or size == 20) and size or 40, author, by, del or nil
   e.title, e.desc = Comm.Clean(title, 40), Comm.Clean(desc, 160)
   evs[id] = e
+  local pending = early[id]
+  if pending then
+    early[id] = nil
+    for _, p in ipairs(pending) do ApplySignups(p[1], p[2], p[3]) end
+  end
   if isNew and not del and when > G.Now() then
     print(ns.PREFIX, format(L["nouvel événement : %s (raid %d), %s. /fk calendrier"], e.title, e.size, Cal.FormatLong(when)))
   end
   ns.Fire("CALENDAR_CHANGED")
 end
 
-local function ApplySignups(f, sender, relay)
+ApplySignups = function(f, sender, relay)
   local evs = Events()
-  local e = evs and evs[f[1] or ""]
-  if not e or not f[2] then return end
+  if not evs or not f[1] or f[1] == "" or not f[2] then return end
+  local e = evs[f[1]]
+  if not e then
+    -- l'événement arrive peut-être juste après (liste de guilde pas encore lue)
+    local list = early[f[1]] or {}
+    if #list < EARLY_MAX then
+      tinsert(list, { f, sender, relay, GetTime() })
+      early[f[1]] = list
+    end
+    return
+  end
   e.signups = e.signups or {}
   local senderIsOfficer = G.IsOfficer(sender)
   local changed = false
@@ -352,6 +377,8 @@ end
 -- Quelqu'un demande les nouveautés : un seul membre répond, après un petit délai au hasard
 local replies = {}
 local function HasNewer(since)
+  local s = G.Store()
+  if s and s.officerRankBy and (s.officerRankT or 0) > since then return true end
   for _, e in pairs(Events() or {}) do
     if (e.upd or 0) > since then return true end
     for _, s in pairs(e.signups or {}) do
@@ -362,6 +389,11 @@ local function HasNewer(since)
 end
 
 local function SendSince(since)
+  -- le rang des officiers d'abord : il décide quels événements seront acceptés
+  local s = G.Store()
+  if s and s.officerRankBy and (s.officerRankT or 0) > since then
+    Comm.Send("o", { tostring(s.officerRank), b36(s.officerRankT), s.officerRankBy })
+  end
   for _, e in pairs(Events() or {}) do
     local entries, any = {}, false
     for name, s in pairs(e.signups or {}) do
@@ -395,21 +427,31 @@ local function OnAnswer(f)
 end
 
 -- Le chef de guilde fixe le rang des officiers (0 = chef, 1 = officiers...)
-local function OnOfficerRank(f, sender)
-  local m = G.Member(sender)
-  local n = tonumber(f[1])
+-- O : réglage envoyé par le chef ; o : le même, relayé pendant une synchro
+-- (rang, heure du réglage, nom du chef), pour les membres absents ce jour-là.
+local rankWaiting -- réglage reçu avant d'avoir lu la liste de guilde
+local function OnOfficerRank(f, sender, relay)
   local s = G.Store()
-  if s and m and m.rankIndex == 0 and n and n >= 0 and n <= 9 then
-    s.officerRank = n
-    ns.Fire("CALENDAR_CHANGED")
+  local n, t = tonumber(f[1]), from36(f[2])
+  local by = relay and f[3] or sender
+  if not s or not n or n < 0 or n > 9 or not by or by == "" then return end
+  local m = G.Member(by)
+  if not m then
+    if not G.rosterReady then rankWaiting = { f, sender, relay } end
+    return
   end
+  if m.rankIndex ~= 0 then return end
+  t = t or G.Now() -- ancienne version de l'add-on : pas d'heure
+  if relay and t <= (s.officerRankT or 0) then return end
+  s.officerRank, s.officerRankT, s.officerRankBy = n, t, by
+  ns.Fire("CALENDAR_CHANGED")
 end
 
 function Cal.SetOfficerRank(n)
   local s = G.Store()
   if not s or G.MyRankIndex() ~= 0 then return false end
-  s.officerRank = n
-  Comm.Send("O", { tostring(n) })
+  s.officerRank, s.officerRankT, s.officerRankBy = n, G.Now(), Comm.MyName()
+  Comm.Send("O", { tostring(n), b36(s.officerRankT) })
   ns.Fire("CALENDAR_CHANGED")
   return true
 end
@@ -420,9 +462,15 @@ Comm.On("R", function(f, sender) ApplySignups(f, sender, false) end)
 Comm.On("r", function(f, sender) ApplySignups(f, sender, true) end)
 Comm.On("Q", OnQuery)
 Comm.On("A", OnAnswer)
-Comm.On("O", OnOfficerRank)
+Comm.On("O", function(f, sender) OnOfficerRank(f, sender, false) end)
+Comm.On("o", function(f, sender) OnOfficerRank(f, sender, true) end)
 
 ns.Listen("GUILD_ROSTER", function()
+  if rankWaiting then
+    local r = rankWaiting
+    rankWaiting = nil
+    OnOfficerRank(r[1], r[2], r[3])
+  end
   if #waiting == 0 then return end
   local list = waiting
   waiting = {}

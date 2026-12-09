@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.1 : corrections du calendrier
+- Les titres et descriptions trop longs ne sont plus coupés au milieu d'une lettre accentuée.
+- Le réglage `/fk officiers` du chef de guilde est maintenant transmis lors de la synchro : les membres absents ce jour-là acceptent bien les événements des nouveaux officiers.
+- Seul le rang donne le droit de gérer le calendrier : un officier « par permission » hors des rangs choisis ne crée plus d'événements que le reste de la guilde ignorait.
+- Les inscriptions reçues juste avant leur événement (liste de guilde lue en retard à la connexion) ne sont plus perdues.
+- Deux officiers qui modifient le même événement dans la même seconde finissent avec la même version partout.
+- Tests hors du jeu dans `tools/tests/` (Lua réel via lupa et fausse API WoW).
+
 ## 0.7.0 : barres et overlay de minage
 - Onglet Minage : les 14 barres de la fonte (cuivre à élémentium, plus l'azérothium et le thorium lourd de Forever) sont affichées et scannées à l'HV avec le reste.
 - Filtre par catégorie : minerais, barres, rares, pierres, gemmes.
