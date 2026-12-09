@@ -55,7 +55,7 @@ scanBtn:SetScript("OnEnter", function(self)
   elseif not M.IsAHOpen() then
     msg = L["Ouvre l'hôtel des ventes pour scanner les prix."]
   else
-    msg = format(L["Met à jour le prix des %d objets suivis : crafts, minerais, pierres et gemmes (environ %d s)."],
+    msg = format(L["Met à jour le prix des %d objets suivis : crafts, minerais, barres, pierres et gemmes (environ %d s)."],
       M.SCAN_COUNT, math.ceil(M.SCAN_COUNT * 0.45))
   end
   W.Tooltip(self, { L["Scanner l'hôtel des ventes"], msg }, "ANCHOR_TOP")
@@ -469,8 +469,8 @@ gainsPanel.Summary = GainsSummary
 -- Minage
 ---------------------------------------------------------------------------
 local minePanel = UI.NewView("mining")
-local mine = { rows = {}, offset = 0, showAll = false }
-local MINE_ROWS, MINE_ROW_H = 13, 20
+local mine = { rows = {}, offset = 0, showAll = false, cat = "all" }
+local MINE_ROWS, MINE_ROW_H = 12, 20
 local LEFT_W, RIGHT_W = 200, 316
 
 local mLeft = W.Inset(minePanel, PAD, -2, LEFT_W, CARD_H)
@@ -503,6 +503,42 @@ resetBtn:SetScript("OnEnter", function(self)
 end)
 resetBtn:SetScript("OnLeave", W.HideTooltip)
 
+-- Fonte : ce que rapporte de plus le stock une fois fondu
+W.Divider(mLeft, -176)
+W.Label(mLeft, L["Fonte"], 14, -188)
+local _, smeltValue = KeyValue(-208, L["Si tu fonds ton stock"])
+mine.smeltSub = W.Font(mLeft, "GameFontDisableSmall", nil)
+mine.smeltSub:SetPoint("TOPLEFT", 14, -226)
+mine.smeltSub:SetWidth(LEFT_W - 28)
+mine.smeltSub:SetWordWrap(false)
+
+local smeltZone = CreateFrame("Frame", nil, mLeft)
+smeltZone:SetPoint("TOPLEFT", 8, -182)
+smeltZone:SetPoint("TOPRIGHT", -8, -182)
+smeltZone:SetHeight(60)
+smeltZone:EnableMouse(true)
+smeltZone:SetScript("OnEnter", function(self)
+  local data = mine.data
+  GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+  GameTooltip:AddLine(L["Fonte"], 1, 0.82, 0)
+  GameTooltip:AddLine(L["Gain en plus si tu fonds tes minerais avant de les vendre, comparé à la vente du minerai brut (prix de l'HV, taxe déduite)."], 1, 1, 1, true)
+  if data and data.smeltList and #data.smeltList > 0 then
+    GameTooltip:AddLine(" ")
+    for i, e in ipairs(data.smeltList) do
+      if i > 8 then break end
+      local item = ns.MINING_SET[e.id]
+      local bar = ns.MINING_SET[e.bar]
+      GameTooltip:AddDoubleLine(
+        format("%s ×%s → %s", ns.ItemName(e.id, item and item.name), ns.Thousands(e.qty), ns.ItemName(e.bar, bar and bar.name)),
+        "+" .. W.Money(e.gain, true), C.sub[1], C.sub[2], C.sub[3], C.green[1], C.green[2], C.green[3])
+    end
+  end
+  GameTooltip:AddLine(" ")
+  GameTooltip:AddLine(L["Charbon compté seulement si son prix est connu. Sombrefer : Forge noire · thorium lourd : Fonderie en fusion."], C.muted[1], C.muted[2], C.muted[3], true)
+  GameTooltip:Show()
+end)
+smeltZone:SetScript("OnLeave", W.HideTooltip)
+
 mine.scanInfo = W.Font(mLeft, "GameFontDisableSmall", nil)
 mine.scanInfo:SetPoint("BOTTOMLEFT", 14, 36)
 mine.scanInfo:SetWidth(LEFT_W - 28)
@@ -514,18 +550,58 @@ autoCheck:SetScript("OnClick", function(self)
   ns.db.settings.autoScan = self:GetChecked() and true or false
 end)
 autoCheck:SetScript("OnEnter", function(self)
-  W.Tooltip(self, { L["Scan automatique"], L["À chaque visite de l'hôtel des ventes, les prix des minerais, pierres et gemmes sont relus (au plus une fois toutes les 10 min)."] })
+  W.Tooltip(self, { L["Scan automatique"], L["À chaque visite de l'hôtel des ventes, les prix des minerais, barres, pierres et gemmes sont relus (au plus une fois toutes les 10 min)."] })
 end)
 autoCheck:SetScript("OnLeave", W.HideTooltip)
 
 local mRight = W.Inset(minePanel, PAD + LEFT_W + 12, -2, RIGHT_W, CARD_H)
+
+-- Filtre par catégorie, en haut de la liste
+local CAT_FILTERS = {
+  { key = "all",   label = L["Tout"] },
+  { key = "ore",   label = L["Minerais"] },
+  { key = "bar",   label = L["Barres"] },
+  { key = "rare",  label = L["Rares"] },
+  { key = "stone", label = L["Pierres"] },
+  { key = "gem",   label = L["Gemmes"] },
+}
+mine.catButtons = {}
+do
+  local x = 12
+  for _, f in ipairs(CAT_FILTERS) do
+    local b = CreateFrame("Button", nil, mRight)
+    b.key = f.key
+    b.label = W.Font(b, "GameFontNormalSmall", nil)
+    b.label:SetPoint("LEFT")
+    b.label:SetText(f.label)
+    local w = b.label:GetStringWidth() + 2
+    b:SetSize(w, 18)
+    b:SetPoint("TOPLEFT", mRight, "TOPLEFT", x, -6)
+    b.line = b:CreateTexture(nil, "ARTWORK")
+    b.line:SetColorTexture(1, 0.82, 0, 0.9)
+    b.line:SetPoint("BOTTOMLEFT", 0, 1)
+    b.line:SetPoint("BOTTOMRIGHT", 0, 1)
+    b.line:SetHeight(1)
+    b:SetScript("OnClick", function(self)
+      mine.cat = self.key
+      mine.offset = 0
+      UI.Refresh()
+    end)
+    b:SetScript("OnEnter", function(self) if mine.cat ~= self.key then W.Color(self.label, C.white) end end)
+    b:SetScript("OnLeave", function(self) if mine.cat ~= self.key then W.Color(self.label, C.gold) end end)
+    tinsert(mine.catButtons, b)
+    x = x + w + 12
+  end
+end
+
 local COL = { qty = 170, price = 236, value = 296 }
+local HEAD_Y = -28
 local function Header(text, rightEdge)
-  local fs = W.Font(mRight, "GameFontNormalSmall", nil, rightEdge and "RIGHT" or "LEFT")
+  local fs = W.Font(mRight, "GameFontDisableSmall", nil, rightEdge and "RIGHT" or "LEFT")
   if rightEdge then
-    fs:SetPoint("TOPRIGHT", mRight, "TOPLEFT", 8 + rightEdge, -10)
+    fs:SetPoint("TOPRIGHT", mRight, "TOPLEFT", 8 + rightEdge, HEAD_Y)
   else
-    fs:SetPoint("TOPLEFT", mRight, "TOPLEFT", 32, -10)
+    fs:SetPoint("TOPLEFT", mRight, "TOPLEFT", 32, HEAD_Y)
   end
   fs:SetText(text)
 end
@@ -534,19 +610,65 @@ Header(L["Stock"], COL.qty)
 Header(L["Prix"], COL.price)
 Header(L["Valeur"], COL.value)
 
+local function ReagentName(id)
+  local item = ns.MINING_SET[id]
+  return ns.ItemName(id, (item and item.name) or ns.REAGENT_NAMES[id])
+end
+
 local function MineRowTooltip(row)
   local r = row.data
   if not r then return end
+  local M = ns.Market
   GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
   GameTooltip:AddLine(r.name, 1, 1, 1)
   GameTooltip:AddLine(ns.MINING_CATS[r.cat] or "", C.muted[1], C.muted[2], C.muted[3])
-  local p, src, t = ns.Market.GetPrice(r.id)
+  local p, src, t = M.GetPrice(r.id)
   if p then
     GameTooltip:AddDoubleLine(L["Prix unitaire"], W.Money(p), C.sub[1], C.sub[2], C.sub[3], 1, 1, 1)
     GameTooltip:AddLine(src .. (t and (" · " .. ns.FormatAgo(t)) or ""), C.muted[1], C.muted[2], C.muted[3])
   else
     GameTooltip:AddLine(L["Pas encore de prix : passe à l'HV."], C.sub[1], C.sub[2], C.sub[3])
   end
+
+  -- Barre : de quoi elle est faite, et ce que coûtent les composants
+  local recipe = ns.SMELT_BY_BAR[r.id]
+  if recipe then
+    GameTooltip:AddLine(" ")
+    local head = recipe.yield > 1 and format(L["Fonte (donne %d barres)"], recipe.yield) or L["Fonte"]
+    GameTooltip:AddLine(head .. (recipe.where and (" " .. recipe.where) or ""), 1, 0.82, 0)
+    local cost, known = 0, true
+    for _, re in ipairs(recipe.reagents) do
+      local rp = M.GetPrice(re[1])
+      if rp then cost = cost + rp * re[2] elseif re[1] ~= ns.COAL then known = false end
+      GameTooltip:AddDoubleLine(format("%d × %s", re[2], ReagentName(re[1])), rp and W.Money(rp * re[2], true) or "-",
+        C.sub[1], C.sub[2], C.sub[3], 1, 1, 1)
+    end
+    if known and p then
+      local margin = p * recipe.yield - cost
+      local c = margin >= 0 and C.green or C.red
+      GameTooltip:AddDoubleLine(L["Barre(s) moins composants"], SignedMoney(margin), C.sub[1], C.sub[2], C.sub[3], c[1], c[2], c[3])
+    end
+  end
+
+  -- Minerai : fondre ou vendre brut ?
+  local info = M.SmeltInfo(r.id)
+  if info then
+    GameTooltip:AddLine(" ")
+    local bar = ns.MINING_SET[info.bar]
+    GameTooltip:AddLine(format(L["Fonte : %d → 1 %s"], info.need, ns.ItemName(info.bar, bar and bar.name)) ..
+      (info.where and (" " .. info.where) or ""), 1, 0.82, 0)
+    if info.gain then
+      local c = info.gain > 0 and C.green or C.sub
+      local verdict = info.gain > 0 and L["Mieux vaut fondre"] or L["Mieux vaut vendre le minerai"]
+      GameTooltip:AddDoubleLine(verdict, format(L["%s / minerai"], SignedMoney(info.gain)), c[1], c[2], c[3], c[1], c[2], c[3])
+    else
+      GameTooltip:AddLine(L["Il manque le prix du minerai ou de la barre."], C.muted[1], C.muted[2], C.muted[3])
+    end
+    if info.coal then
+      GameTooltip:AddLine(format(L["+ %d charbon par fonte (marchand)"], info.coal), C.muted[1], C.muted[2], C.muted[3])
+    end
+  end
+
   local shown = false
   for _, ck in ipairs(ns.SortedChars()) do
     local n = ns.db.chars[ck].mining and ns.db.chars[ck].mining[r.id]
@@ -564,7 +686,7 @@ end
 for i = 1, MINE_ROWS do
   local row = CreateFrame("Button", nil, mRight)
   row:SetSize(RIGHT_W - 16, MINE_ROW_H)
-  row:SetPoint("TOPLEFT", mRight, "TOPLEFT", 8, -26 - (i - 1) * MINE_ROW_H)
+  row:SetPoint("TOPLEFT", mRight, "TOPLEFT", 8, -42 - (i - 1) * MINE_ROW_H)
   W.Highlight(row, 0.35)
   row.icon = W.Icon(row, 15)
   row.icon:SetPoint("LEFT", row, "LEFT", 4, 0)
@@ -574,6 +696,10 @@ for i = 1, MINE_ROWS do
   row.name:SetWordWrap(false)
   row.qty = W.Font(row, "GameFontHighlightSmall", C.white, "RIGHT")
   row.qty:SetPoint("RIGHT", row, "LEFT", COL.qty, 0)
+  -- petite barre devant le prix : ce minerai rapporte plus une fois fondu
+  row.smelt = W.Icon(row, 11)
+  row.smelt:SetPoint("RIGHT", row, "LEFT", COL.qty + 15, 0)
+  row.smelt:Hide()
   row.price = W.Font(row, "GameFontHighlightSmall", C.sub, "RIGHT")
   row.price:SetPoint("RIGHT", row, "LEFT", COL.price, 0)
   row.value = W.Font(row, "GameFontHighlightSmall", C.white, "RIGHT")
@@ -607,9 +733,20 @@ end)
 
 local mineHint = Hint(minePanel, L["Valeur au prix de l'HV, taxe de 5 % déduite · sacs et banque de tous tes persos"])
 
+-- Pied : overlay de minage
+local mineOverlayBtn = UI.FooterButton({ "mining" }, L["Overlay : oui"], 104, function()
+  if ns.SetMiningOverlay then ns.SetMiningOverlay(not ns.db.settings.mineOverlay) end
+end)
+mineOverlayBtn:SetScript("OnEnter", function(self)
+  W.Tooltip(self, { L["Overlay de minage"], L["Petit cadre qui s'affiche quand tu mines : ce que tu ramasses, ce que ça vaut à l'HV, le rythme par heure et le gain si tu fonds. Il disparaît après 10 min sans récolte."] }, "ANCHOR_TOP")
+end)
+mineOverlayBtn:SetScript("OnLeave", W.HideTooltip)
+
 minePanel.Refresh = function()
   UpdateEcoControls()
+  mineOverlayBtn:SetText(ns.db.settings.mineOverlay and L["Overlay : oui"] or L["Overlay : non"])
   local data = ns.Market.Mining()
+  mine.data = data
   if data.owned == 0 then
     mine.stock:SetText("-")
     mine.stockSub:SetText(L["Aucun minerai en sac ou en banque"])
@@ -624,14 +761,41 @@ minePanel.Refresh = function()
   sinceLabel:SetText(L["Depuis le "] .. date("%d/%m", data.since))
   sinceValue:SetText(data.farmed > 0 and ("+" .. W.Money(data.farmed, true)) or "0")
   W.Color(sinceValue, data.farmed > 0 and C.green or C.muted)
+
+  smeltValue:SetText(data.smelt > 0 and ("+" .. W.Money(data.smelt, true)) or "0")
+  W.Color(smeltValue, data.smelt > 0 and C.green or C.muted)
+  local best = data.smeltList[1]
+  if best then
+    local item = ns.MINING_SET[best.id]
+    mine.smeltSub:SetText(L["Surtout : "] .. ns.ItemName(best.id, item and item.name))
+  else
+    mine.smeltSub:SetText(L["Rien à gagner à fondre pour l'instant"])
+  end
+
   local last = ns.db.lastScan
   mine.scanInfo:SetText(last and (L["Dernier scan : "] .. ns.FormatAgo(last)) or L["Aucun scan : passe à l'HV"])
   autoCheck:SetChecked(ns.db.settings.autoScan and true or false)
 
-  local items = {}
+  for _, b in ipairs(mine.catButtons) do
+    local on = mine.cat == b.key
+    W.Color(b.label, on and C.white or C.gold)
+    b.line:SetShown(on)
+  end
+
+  local items, inCat = {}, 0
   local showAll = mine.showAll or data.owned == 0
   for _, r in ipairs(data.rows) do
-    if showAll or r.qty > 0 then tinsert(items, r) end
+    if mine.cat == "all" or r.cat == mine.cat then
+      inCat = inCat + 1
+      if showAll or r.qty > 0 then tinsert(items, r) end
+    end
+  end
+  -- catégorie sans stock : on montre quand même ses prix
+  local noStock = #items == 0 and not showAll
+  if noStock then
+    for _, r in ipairs(data.rows) do
+      if mine.cat == "all" or r.cat == mine.cat then tinsert(items, r) end
+    end
   end
   local maxOffset = max(0, #items - MINE_ROWS)
   mine.offset = min(mine.offset, maxOffset)
@@ -645,17 +809,24 @@ minePanel.Refresh = function()
       W.Color(row.qty, r.qty > 0 and C.white or C.muted)
       row.price:SetText(r.price and ns.FormatMoney(r.price, true) or "-")
       row.value:SetText(r.value and W.Money(r.value, true) or "-")
+      local info = ns.Market.SmeltInfo(r.id)
+      if info and info.gain and info.gain > 0 then
+        row.smelt:SetTexture(ns.ItemIcon(info.bar))
+        row.smelt:Show()
+      else
+        row.smelt:Hide()
+      end
       row:Show()
     else
       row:Hide()
     end
   end
-  if data.owned == 0 then
-    filterBtn.label:SetText(format(L["Prix des %d objets du minage"], #data.rows))
+  if data.owned == 0 or noStock then
+    filterBtn.label:SetText(format(L["Prix des %d objets du minage"], inCat))
   elseif mine.showAll then
     filterBtn.label:SetText(L["Voir seulement le stock"])
   else
-    filterBtn.label:SetText(format(L["Voir les %d objets du minage"], #data.rows))
+    filterBtn.label:SetText(format(L["Voir les %d objets du minage"], inCat))
   end
   mine.scrollInfo:SetText(maxOffset > 0 and L["molette pour défiler"] or "")
   mineHint:Show()

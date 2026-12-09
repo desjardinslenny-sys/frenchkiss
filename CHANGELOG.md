@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 : barres et overlay de minage
+- Onglet Minage : les 14 barres de la fonte (cuivre à élémentium, plus l'azérothium et le thorium lourd de Forever) sont affichées et scannées à l'HV avec le reste.
+- Filtre par catégorie : minerais, barres, rares, pierres, gemmes.
+- Fonte : pour chaque minerai, l'add-on compare la vente du minerai brut et celle de la barre. Une petite icône de barre signale les minerais qui rapportent plus une fois fondus, et le bloc « Fonte » donne ce que ton stock rapporterait de plus.
+- Infobulle des barres : composants, leur prix et la marge.
+- Nouvel overlay de minage, comme celui du BG : ce que tu ramasses dans la session, sa valeur à l'HV, le rythme par heure, le nombre de filons, la place dans tes sacs et le gain si tu fonds. Il s'affiche à la première récolte et s'efface après 10 min sans miner.
+- Commandes : `/fk minage overlay on|off` et `/fk minage session`.
+
 ## 0.6.1
 - Version anglaise : l'add-on passe en anglais quand le jeu n'est pas en français (textes, dates, nombres, nom des raids).
 - Commandes aussi en anglais : `/fk calendar`, `/fk alerts`, `/fk list`, `/fk help`…

@@ -67,10 +67,12 @@ ns.ORDER = { "arcanite", "salt" }
 -- seulement tant que le jeu n'a pas encore chargé l'objet.
 ns.MINING_CATS = {
   ore   = L["Minerais"],
+  bar   = L["Barres"],
   rare  = L["Matériaux rares"],
   stone = L["Pierres"],
   gem   = L["Gemmes"],
 }
+ns.MINING_CAT_ORDER = { "ore", "bar", "rare", "stone", "gem" }
 ns.MINING = {
   { id = 2770,   cat = "ore",   name = L["Minerai de cuivre"] },
   { id = 2771,   cat = "ore",   name = L["Minerai d'étain"] },
@@ -111,9 +113,74 @@ ns.MINING = {
   { id = 248820, cat = "gem",   name = "Torbernite" },                 -- Forever
   { id = 22202,  cat = "gem",   name = L["Petit éclat d'obsidienne"] },
   { id = 22203,  cat = "gem",   name = L["Grand éclat d'obsidienne"] },
+  -- Produits de la fonte (Forever : barres d'azérothium et de thorium lourd en plus)
+  { id = 2840,   cat = "bar",   name = L["Barre de cuivre"] },
+  { id = 3576,   cat = "bar",   name = L["Barre d'étain"] },
+  { id = 2841,   cat = "bar",   name = L["Barre de bronze"] },
+  { id = 2842,   cat = "bar",   name = L["Barre d'argent"] },
+  { id = 3575,   cat = "bar",   name = L["Barre de fer"] },
+  { id = 3577,   cat = "bar",   name = L["Barre d'or"] },
+  { id = 3859,   cat = "bar",   name = L["Barre d'acier"] },
+  { id = 3860,   cat = "bar",   name = L["Barre de mithril"] },
+  { id = 6037,   cat = "bar",   name = L["Barre de vrai-argent"] },
+  { id = 11371,  cat = "bar",   name = L["Barre de sombrefer"] },
+  { id = 12359,  cat = "bar",   name = L["Barre de thorium"] },
+  { id = 249726, cat = "bar",   name = L["Barre d'azérothium"] },       -- Forever
+  { id = 251291, cat = "bar",   name = L["Barre de thorium lourd"] },   -- Forever
+  { id = 17771,  cat = "bar",   name = L["Barre d'élémentium"] },
 }
 ns.MINING_SET = {}
 for _, item in ipairs(ns.MINING) do ns.MINING_SET[item.id] = item end
+
+-- Recettes de fonte (source : warcraft.wiki.gg, recettes de minage de Forever).
+-- reagents = { {itemID, quantité}, ... } ; yield = barres obtenues par fonte.
+local COAL = 3857
+ns.COAL = COAL
+ns.SMELTING = {
+  { bar = 2840,   yield = 1, reagents = { { 2770, 1 } } },
+  { bar = 3576,   yield = 1, reagents = { { 2771, 1 } } },
+  { bar = 2841,   yield = 2, reagents = { { 2840, 1 }, { 3576, 1 } } },
+  { bar = 2842,   yield = 1, reagents = { { 2775, 1 } } },
+  { bar = 3575,   yield = 1, reagents = { { 2772, 1 } } },
+  { bar = 3577,   yield = 1, reagents = { { 2776, 1 } } },
+  { bar = 3859,   yield = 1, reagents = { { 3575, 1 }, { COAL, 1 } } },
+  { bar = 3860,   yield = 1, reagents = { { 3858, 1 } } },
+  { bar = 6037,   yield = 1, reagents = { { 7911, 1 } } },
+  { bar = 11371,  yield = 1, reagents = { { 11370, 8 } }, where = L["à la Forge noire"] },
+  { bar = 12359,  yield = 1, reagents = { { 10620, 1 } } },
+  { bar = 249726, yield = 1, reagents = { { 249426, 2 }, { COAL, 1 } } },
+  { bar = 251291, yield = 1, reagents = { { 248815, 1 } }, where = L["à la Fonderie en fusion (camp)"] },
+  { bar = 17771,  yield = 1, reagents = { { 18562, 1 }, { 12360, 10 }, { 17010, 1 }, { 18567, 3 } } },
+}
+-- Noms de secours des composants qui ne sont pas dans la liste du minage
+ns.REAGENT_NAMES = {
+  [COAL]  = L["Charbon"],
+  [12360] = L["Barre d'arcanite"],
+  [17010] = L["Noyau ardent"],
+  [18562] = L["Minerai d'élémentium"],
+  [18567] = L["Fondant élémentaire"],
+}
+ns.SMELT_BY_BAR, ns.SMELT_BY_ORE = {}, {}
+for _, r in ipairs(ns.SMELTING) do
+  ns.SMELT_BY_BAR[r.bar] = r
+  -- recette « un minerai -> une barre » (le charbon, acheté au marchand, ne compte pas)
+  local main
+  for _, re in ipairs(r.reagents) do
+    if re[1] ~= COAL then
+      if main then main = false; break end
+      main = re
+    end
+  end
+  if main and ns.MINING_SET[main[1]] and ns.MINING_SET[main[1]].cat ~= "bar" then
+    ns.SMELT_BY_ORE[main[1]] = { recipe = r, need = main[2] }
+  end
+end
+
+-- Objets qui comptent comme récolte (les barres viennent de la forge, pas du filon)
+ns.FARM_SET = {}
+for _, item in ipairs(ns.MINING) do
+  if item.cat ~= "bar" then ns.FARM_SET[item.id] = item end
+end
 
 local TRACKED, ORDER, ITEMS = ns.TRACKED, ns.ORDER, ns.ITEMS
 
@@ -139,6 +206,7 @@ local DEFAULTS = {
   minimapHidden = false,
   autoScan = true,      -- scanne les prix à chaque visite de l'HV
   autoScanEvery = 10,   -- minutes minimum entre deux scans automatiques
+  mineOverlay = true,   -- overlay de minage : s'affiche quand tu mines
 }
 
 local MIN_COOLDOWN = 60   -- ignore le GCD et les petites recharges
@@ -597,6 +665,39 @@ end
 ---------------------------------------------------------------------------
 ns.miningSession = {}
 
+-- Statistiques de la session de minage, pour l'overlay.
+-- Temps actif : les pauses de plus de 5 min entre deux récoltes ne comptent pas,
+-- pour que le rythme par heure reste juste après une pause.
+local IDLE_CAP = 300
+local NODE_GAP = 4     -- secours : butins rapprochés de moins de 4 s = même filon
+local stats = { nodes = 0, active = 0, nodeGUIDs = {}, guidWorks = false }
+ns.mineStats = stats
+
+function ns.MiningActiveTime()
+  if not stats.lastLoot then return 0 end
+  return stats.active + min(GetTime() - stats.lastLoot, IDLE_CAP)
+end
+
+-- Filons : on compte les filons distincts (GUID de l'objet qu'on fouille)
+local function OnLootOpened()
+  if not GetLootSourceInfo or not GetNumLootItems then return end
+  for slot = 1, (SafeCall(GetNumLootItems) or 0) do
+    local link = SafeCall(GetLootSlotLink, slot)
+    local id = type(link) == "string" and not IsSecret(link) and tonumber(link:match("item:(%d+)"))
+    if id and ns.FARM_SET[id] then
+      local guid = SafeCall(GetLootSourceInfo, slot)
+      if type(guid) == "string" and not IsSecret(guid) and guid:find("^GameObject") then
+        stats.guidWorks = true
+        if not stats.nodeGUIDs[guid] then
+          stats.nodeGUIDs[guid] = true
+          stats.nodes = stats.nodes + 1
+        end
+      end
+      return
+    end
+  end
+end
+
 -- "Vous recevez du butin : %sx%d." -> motif Lua, dans la langue du client
 local function FormatToPattern(fmt)
   if type(fmt) ~= "string" then return nil end
@@ -617,17 +718,39 @@ local function OnLootMessage(text, ...)
   if not link and LOOT_SINGLE then link = text:match(LOOT_SINGLE) end
   if not link then return end
   local id = tonumber(link:match("item:(%d+)"))
-  if not id or not ns.MINING_SET[id] then return end
+  if not id or not ns.FARM_SET[id] then return end
   qty = tonumber(qty) or 1
   ns.miningSession[id] = (ns.miningSession[id] or 0) + qty
   db.mining.farmed[id] = (db.mining.farmed[id] or 0) + qty
+
+  local now = GetTime()
+  if stats.lastLoot then
+    stats.active = stats.active + min(now - stats.lastLoot, IDLE_CAP)
+  else
+    stats.startedAt = time()
+  end
+  if not stats.guidWorks and (not stats.lastLoot or now - stats.lastLoot > NODE_GAP) then
+    stats.nodes = stats.nodes + 1
+  end
+  stats.lastLoot = now
+  stats.lastItem, stats.lastItemAt = id, now
+  ns.Fire("MINING_LOOT", id, qty)
+  ns.Fire("DATA_CHANGED")
+end
+
+-- Nouvelle session : vide le compteur de session et les stats de l'overlay
+function ns.ResetMiningSession()
+  wipe(ns.miningSession)
+  wipe(stats.nodeGUIDs)
+  stats.nodes, stats.active = 0, 0
+  stats.lastLoot, stats.startedAt, stats.lastItem, stats.lastItemAt = nil, nil, nil, nil
+  ns.Fire("MINING_LOOT")
   ns.Fire("DATA_CHANGED")
 end
 
 function ns.ResetMiningFarm()
   db.mining = { since = time(), farmed = {} }
-  wipe(ns.miningSession)
-  ns.Fire("DATA_CHANGED")
+  ns.ResetMiningSession()
 end
 
 ---------------------------------------------------------------------------
@@ -712,6 +835,7 @@ local function PrintHelp()
   print(L["  /fk son telephone | ready | alerte : choisit la sonnerie"])
   print(L["  /fk sonneries <1-20> · /fk intervalle <2-30> · /fk rappel <min>"])
   print(L["  /fk minage : onglet minage · /fk minage reset : remet le compteur à zéro"])
+  print(L["  /fk minage overlay on|off : overlay de minage · /fk minage session : nouvelle session"])
   print(L["  /fk calendrier · /fk alertes · /fk membres : section French Kiss"])
   print(L["  /fk synchro : redemande le calendrier · /fk officiers <rang> : rangs qui gèrent le calendrier (chef de guilde)"])
   print(L["  /fk eco : section Économie"])
@@ -824,6 +948,13 @@ SlashCmdList.FRENCHKISS = function(msg)
     if larg == "reset" then
       ns.ResetMiningFarm()
       print(ns.PREFIX, L["compteur de minage remis à zéro."])
+    elseif larg == "session" then
+      ns.ResetMiningSession()
+      print(ns.PREFIX, L["nouvelle session de minage."])
+    elseif larg == "overlay" or larg == "overlay on" or larg == "overlay off" then
+      local v = larg:match("overlay (%a+)")
+      if ns.SetMiningOverlay then ns.SetMiningOverlay(OnOff(v, s.mineOverlay)) end
+      print(ns.PREFIX, s.mineOverlay and L["overlay de minage activé : il s'affiche quand tu mines."] or L["overlay de minage désactivé."])
     else
       if ns.ShowTab then ns.ShowTab(3) end
     end
@@ -920,8 +1051,10 @@ ns.OnEvent("PLAYER_LOGIN", function()
   ns.OnEvent("TRADE_SKILL_LIST_UPDATE", requestTrade)
   ns.OnEvent("SKILL_LINES_CHANGED", ReadProfessions)
   ns.OnEvent("CHAT_MSG_LOOT", OnLootMessage)
+  ns.OnEvent("LOOT_OPENED", OnLootOpened)
   ns.OnEvent("GET_ITEM_INFO_RECEIVED", requestNames)
   for _, item in ipairs(ns.MINING) do ns.RequestItemData(item.id) end
+  for id in pairs(ns.REAGENT_NAMES) do ns.RequestItemData(id) end
   ns.OnEvent("PLAYER_REGEN_ENABLED", function()
     if pendingScan then ns.ScanCooldowns() end
   end)

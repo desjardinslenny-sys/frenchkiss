@@ -5,7 +5,7 @@
 L'add-on de la guilde **French Kiss** pour **World of Warcraft : Forever** (interface 16001).
 Anciennement *Allô CD*. En français si le jeu est en français, en anglais sinon.
 
-> **English** — French Kiss is the guild add-on of *French Kiss* for WoW Forever: raid calendar (10, 20, 40) with in-game sign-ups using your class, spec and role, inactivity alerts, Arcanite and Salt Shaker cooldowns for every character with a phone call when ready, auction house prices, mining value, and Alterac Valley reputation and base timers. The add-on switches to English automatically when your game client is not in French. Commands: `/fk`, `/fk calendar`, `/fk alerts`, `/fk help`.
+> **English** — French Kiss is the guild add-on of *French Kiss* for WoW Forever: raid calendar (10, 20, 40) with in-game sign-ups using your class, spec and role, inactivity alerts, Arcanite and Salt Shaker cooldowns for every character with a phone call when ready, auction house prices, mining value (ores, bars, stones, gems, with the smelting profit), a mining overlay, and Alterac Valley reputation and base timers. The add-on switches to English automatically when your game client is not in French. Commands: `/fk`, `/fk calendar`, `/fk alerts`, `/fk help`.
 
 ## Fonctionnalités
 
@@ -17,7 +17,8 @@ Anciennement *Allô CD*. En français si le jeu est en français, en anglais sin
 **Économie**
 - Recharges d'arcanite et de tamis à sel de **tous les persos du compte**, avec un **appel téléphonique** quand c'est prêt.
 - Prix de l'hôtel des ventes, gains estimés par mois.
-- Valeur du minage (minerais, pierres, gemmes) et du butin récolté.
+- Valeur du minage (minerais, barres, pierres, gemmes) et du butin récolté, avec le gain si tu fonds tes minerais.
+- Overlay de minage : récolte de la session, valeur à l'HV, rythme par heure, filons et place dans les sacs.
 
 **PvP > Alterac**
 - Réputation par BG (en cours, dernier, moyenne, par heure), BG restants avant Exalté, marques à rendre.
@@ -64,6 +65,7 @@ Le détail complet est dans [LISEZMOI.txt](LISEZMOI.txt) et l'historique dans [C
 | `Guild.lua` | liste de guilde, droits des officiers, alertes d'inactivité |
 | `Market.lua` | prix de l'hôtel des ventes, gains, minage |
 | `PvP.lua` · `Overlay.lua` | Vallée d'Alterac : réputation, bases, overlay |
+| `OverlayMining.lua` | overlay de minage (récolte de la session) |
 | `Call.lua` | fenêtre d'appel et sonnerie |
 | `Minimap.lua` | bouton de minicarte (LibDataBroker + LibDBIcon) |
 | `Textures/` · `Sounds/` | logo, icône, sonnerie |

@@ -156,6 +156,7 @@ end
 
 local function LayoutFooter(view)
   local anchor
+  local used = 0
   for i = #footerButtons, 1, -1 do
     local fb = footerButtons[i]
     local b = fb.button
@@ -165,12 +166,16 @@ local function LayoutFooter(view)
       b:ClearAllPoints()
       if anchor then
         b:SetPoint("RIGHT", anchor, "LEFT", -4, 0)
+        used = used + 4
       else
         b:SetPoint("BOTTOMRIGHT", Main, "BOTTOMRIGHT", -8, 5)
       end
+      used = used + b:GetWidth()
       anchor = b
     end
   end
+  -- le résumé s'arrête avant le premier bouton
+  summary:SetWidth(math.max(80, math.min(270, FRAME_W - 14 - 8 - used - 10)))
 end
 
 ---------------------------------------------------------------------------

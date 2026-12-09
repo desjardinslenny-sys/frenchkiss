@@ -144,6 +144,65 @@ local function ValueOf(counts, cut)
   return total, unpriced
 end
 
+-- Fonte : vaut-il mieux vendre le minerai ou la barre ?
+-- Rend, par minerai fondu : gain (pc, taxe HV déduite des deux côtés), prix de
+-- la barre, prix du minerai. nil si la recette n'existe pas ou qu'un prix manque.
+-- Le charbon (marchand) est déduit seulement si un prix est connu.
+function M.SmeltInfo(oreID)
+  local s = ns.SMELT_BY_ORE[oreID]
+  if not s then return nil end
+  local r = s.recipe
+  local cut = 1 - ns.db.settings.ahCut
+  local barPrice, orePrice = M.GetPrice(r.bar), M.GetPrice(oreID)
+  local info = { bar = r.bar, need = s.need, yield = r.yield, where = r.where, barPrice = barPrice, orePrice = orePrice }
+  for _, re in ipairs(r.reagents) do
+    if re[1] == ns.COAL then info.coal = re[2] end
+  end
+  if not barPrice or not orePrice then return info end
+  local coalCost = info.coal and ((M.GetPrice(ns.COAL) or 0) * info.coal / s.need) or 0
+  info.gain = barPrice * cut * r.yield / s.need - orePrice * cut - coalCost
+  return info
+end
+
+-- Gain total si on fond ce qui vaut la peine d'être fondu (counts = {id = n})
+-- -> gain (pc), liste triée { {id, qty, gain}, ... }
+function M.SmeltGain(counts)
+  local total, list = 0, {}
+  for id, n in pairs(counts) do
+    local info = M.SmeltInfo(id)
+    local usable = info and floor(n / info.need) * info.need or 0
+    if info and info.gain and info.gain > 0 and usable > 0 then
+      local g = info.gain * usable
+      total = total + g
+      tinsert(list, { id = id, qty = usable, gain = g, bar = info.bar })
+    end
+  end
+  tsort(list, function(a, b) return a.gain > b.gain end)
+  return total, list
+end
+
+-- Session de minage pour l'overlay : objets récoltés triés par valeur
+function M.Session()
+  local cut = 1 - ns.db.settings.ahCut
+  local rows, value, unpriced, count = {}, 0, 0, 0
+  for id, n in pairs(ns.miningSession) do
+    local item = ns.MINING_SET[id]
+    local p = M.GetPrice(id)
+    local v = p and p * n * cut or nil
+    if v then value = value + v else unpriced = unpriced + 1 end
+    count = count + n
+    tinsert(rows, { id = id, qty = n, price = p, value = v, name = ns.ItemName(id, item and item.name) })
+  end
+  tsort(rows, function(a, b)
+    local va, vb = a.value or -1, b.value or -1
+    if va ~= vb then return va > vb end
+    if a.qty ~= b.qty then return a.qty > b.qty end
+    return a.name < b.name
+  end)
+  local smelt = M.SmeltGain(ns.miningSession)
+  return { rows = rows, value = value, unpriced = unpriced, count = count, smelt = smelt }
+end
+
 -- Stock de tous les persos (sacs + banque) et butin récolté, au prix de l'HV
 function M.Mining()
   local cut = 1 - ns.db.settings.ahCut
@@ -169,9 +228,11 @@ function M.Mining()
   end)
   local session = ValueOf(ns.miningSession, cut)
   local farmed = ValueOf(ns.db.mining.farmed, cut)
+  local smelt, smeltList = M.SmeltGain(qty)
   return {
     rows = rows, stock = stock, unpriced = unpriced, owned = owned,
     session = session, farmed = farmed, since = ns.db.mining.since,
+    smelt = smelt, smeltList = smeltList,
   }
 end
 

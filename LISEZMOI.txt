@@ -1,4 +1,4 @@
-FRENCH KISS 0.6.1 (anciennement Allô CD)
+FRENCH KISS 0.7.0 (anciennement Allô CD)
 L'add-on de la guilde French Kiss, pour WoW Forever. Trois sections, en
 onglets en bas de la fenêtre comme la fiche de personnage :
 - FRENCH KISS : calendrier des raids avec inscriptions, alertes
@@ -66,8 +66,15 @@ progression, matériaux en sac + banque. Coche verte = prêt à crafter.
 Case « Appel pour tous les persos » en haut à droite.
 Gains : prix des 5 objets (clic pour saisir, clic droit pour effacer),
 marge par craft, gains par mois selon ta régularité.
-Minage : valeur des minerais, pierres et gemmes de tous tes persos, butin
-de la session et depuis la dernière remise à zéro, scan auto à l'HV.
+Minage : valeur des minerais, barres, pierres et gemmes de tous tes persos,
+butin de la session et depuis la dernière remise à zéro, scan auto à l'HV.
+Filtre en haut de la liste : minerais, barres, rares, pierres, gemmes.
+Fonte : une petite icône de barre devant le prix = ce minerai rapporte plus
+fondu. Le bloc « Fonte » donne ce que ton stock rapporterait de plus.
+Overlay de minage : s'affiche à ta première récolte, s'efface après 10 min
+sans miner. Récolte de la session, valeur à l'HV, rythme par heure, filons,
+place dans les sacs, gain si tu fonds. Glisser le titre : déplacer · clic
+droit : masquer · Maj + clic droit : nouvelle session.
 
 --- PVP > ALTERAC ---
 Réputation : niveau et barre (la partie claire = ce que tes marques
@@ -100,6 +107,7 @@ COMMANDES (/fk, /frenchkiss ; /allo marche encore)
 /fk son telephone|ready|alerte · /fk sonneries 6 · /fk rappel 15
 /fk combat on|off · /fk rerolls on|off · /fk minimap · /fk autoscan on|off
 /fk minage reset           remet le compteur de minage à zéro
+/fk minage overlay on|off  overlay de minage · /fk minage session : nouvelle session
 /fk overlay on|off · /fk apercu · /fk marques 3 250 · /fk alterac reset
 /fk oublier <nom> · /fk reset · /fk diag · /fk debug
 
