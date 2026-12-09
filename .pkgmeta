@@ -1,0 +1,22 @@
+# Paquet CurseForge / Wago / GitHub construit par BigWigsMods/packager.
+# Le zip contient le dossier FrenchKiss, prêt à copier dans Interface\AddOns.
+package-as: FrenchKiss
+
+# Les bibliothèques sont déjà dans Libs/ (embarquées, pas d'externals).
+embedded-libraries:
+  - libstub
+  - callbackhandler
+  - libdatabroker-1-1
+  - libdbicon-1-0
+
+# Le changelog de CurseForge reprend CHANGELOG.md tel quel.
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+# Fichiers du dépôt qui n'ont rien à faire en jeu.
+ignore:
+  - assets
+  - tools
+  - README.md
+  - CHANGELOG.md

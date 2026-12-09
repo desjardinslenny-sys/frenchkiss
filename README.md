@@ -27,7 +27,8 @@ Anciennement *Allô CD*. En français si le jeu est en français, en anglais sin
 ## Installation
 
 1. Quitte le jeu.
-2. Télécharge le dépôt (bouton **Code > Download ZIP**), décompresse-le et renomme le dossier en **`FrenchKiss`**.
+2. Télécharge le zip de la dernière version dans les [Releases](https://github.com/desjardinslenny-sys/frenchkiss/releases) (ou sur CurseForge) et décompresse-le : il contient directement le dossier **`FrenchKiss`**.
+   (Le bouton **Code > Download ZIP** marche aussi, en renommant le dossier en `FrenchKiss`, mais la version affichée en jeu sera alors `@project-version@`.)
 3. Copie-le dans `World of Warcraft\_forever_\Interface\AddOns\`
    (le fichier doit être ici : `...\Interface\AddOns\FrenchKiss\FrenchKiss.toc`).
 4. Ancien utilisateur d'Allô CD : supprime le dossier `AlloCD`, puis renomme
@@ -71,6 +72,7 @@ Le détail complet est dans [LISEZMOI.txt](LISEZMOI.txt) et l'historique dans [C
 | `Textures/` · `Sounds/` | logo, icône, sonnerie |
 | `assets/` | logo en grand (PNG, SVG) |
 | `tools/` | outils de vérification du code Lua (Python) |
+| `.pkgmeta` · `.github/workflows/release.yml` | construction du zip à chaque tag (voir plus bas) |
 
 ## Vérifier le code
 
@@ -79,6 +81,20 @@ Sans interpréteur Lua, `tools/luaparse51.py` analyse la syntaxe Lua 5.1 et list
 ```
 python3 tools/luaparse51.py *.lua
 ```
+
+## Publier une version
+
+Le zip n'est plus fait à la main : il est construit par [BigWigsMods/packager](https://github.com/BigWigsMods/packager) à partir de `.pkgmeta`.
+
+1. Mets à jour `CHANGELOG.md` (c'est lui qui sert de notes de version sur CurseForge), `README.md` et `LISEZMOI.txt`. Ne touche pas à `## Version` dans le `.toc` : `@project-version@` est remplacé par le nom du tag.
+2. Crée un tag annoté et pousse-le :
+   ```
+   git tag -a v0.7.1 -m "French Kiss 0.7.1"
+   git push origin v0.7.1
+   ```
+3. L'action GitHub « Paquet » construit `FrenchKiss-v0.7.1.zip` (sans `assets/`, `tools/`, `README.md` ni `CHANGELOG.md`) et le joint à une release GitHub. Pour CurseForge, ajoute `## X-Curse-Project-ID: <id>` dans le `.toc` et le secret `CF_API_KEY` dans les réglages du dépôt.
+
+Pour construire le zip sans rien publier : `bash release.sh -d` (script du packager copié dans `.release/`, dossier ignoré par git).
 
 ## Bibliothèques incluses
 
