@@ -82,6 +82,16 @@ Sans interpréteur Lua, `tools/luaparse51.py` analyse la syntaxe Lua 5.1 et list
 python3 tools/luaparse51.py *.lua
 ```
 
+Pour faire tourner le vrai code hors du jeu (Lua 5.1 via `lupa`, fausse API WoW, plusieurs joueurs simulés sur le canal de guilde) :
+
+```
+pip install lupa
+TZ=Europe/Paris python3 tools/tests/test_market.py
+TZ=Europe/Paris python3 tools/tests/test_calendar.py
+```
+
+Détails dans `tools/tests/README.md`.
+
 ## Publier une version
 
 Le zip n'est plus fait à la main : il est construit par [BigWigsMods/packager](https://github.com/BigWigsMods/packager) à partir de `.pkgmeta`.
