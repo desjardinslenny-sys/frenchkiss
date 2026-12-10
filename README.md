@@ -16,7 +16,7 @@ Anciennement *Allô CD*. En français si le jeu est en français, en anglais sin
 
 **Économie**
 - Recharges d'arcanite et de tamis à sel de **tous les persos du compte**, avec un **appel téléphonique** quand c'est prêt.
-- Prix de l'hôtel des ventes, gains estimés par mois.
+- Prix de l'hôtel des ventes, gains estimés par mois. À l'HV, un bouton French Kiss propose de scanner seulement les objets suivis (rien ne part sans clic).
 - Valeur du minage (minerais, barres, pierres, gemmes) et du butin récolté, avec le gain si tu fonds tes minerais.
 - Overlay de minage : récolte de la session, valeur à l'HV, rythme par heure, filons et place dans les sacs.
 
@@ -65,6 +65,7 @@ Le détail complet est dans [LISEZMOI.txt](LISEZMOI.txt) et l'historique dans [C
 | `Calendar.lua` · `Comm.lua` | calendrier et messages d'add-on entre membres |
 | `Guild.lua` | liste de guilde, droits des officiers, alertes d'inactivité |
 | `Market.lua` | prix de l'hôtel des ventes, gains, minage |
+| `AuctionButton.lua` | bouton « scanner » posé sur la fenêtre de l'HV |
 | `PvP.lua` · `Overlay.lua` | Vallée d'Alterac : réputation, bases, overlay |
 | `OverlayMining.lua` | overlay de minage (récolte de la session) |
 | `Call.lua` | fenêtre d'appel et sonnerie |

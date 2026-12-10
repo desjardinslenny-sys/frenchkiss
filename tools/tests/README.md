@@ -10,9 +10,10 @@ canal d'add-on GUILD partagé entre plusieurs joueurs simulés.
 
 - `wowmock.lua` : la fausse API (un exemplaire par joueur simulé).
 - `world.py` : horloge commune et canal GUILD entre les joueurs.
-- `test_market.py` : prix, scan de l'HV, gains des recharges, fonte, butin de minage.
+- `test_market.py` : prix, bouton de l'HV et scan des objets suivis, gains des
+  recharges, fonte, butin de minage.
 - `test_calendar.py` : création, inscriptions, synchro à la connexion, suppression,
   messages découpés, droits des officiers.
 
-Seuls Locale, Core, Market, Comm, Guild et Calendar sont chargés : l'interface
-n'est pas testée. Les lignes `CONNU` sont des limites connues, pas des échecs.
+Seuls Locale, Core, Widgets, Market, AuctionButton, Comm, Guild et Calendar sont
+chargés : les panneaux de la fenêtre ne sont pas testés, le bouton de l'HV l'est. Les lignes `CONNU` sont des limites connues, pas des échecs.

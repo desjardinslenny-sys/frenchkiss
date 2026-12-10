@@ -540,19 +540,10 @@ end)
 smeltZone:SetScript("OnLeave", W.HideTooltip)
 
 mine.scanInfo = W.Font(mLeft, "GameFontDisableSmall", nil)
-mine.scanInfo:SetPoint("BOTTOMLEFT", 14, 36)
+mine.scanInfo:SetPoint("BOTTOMLEFT", 14, 14)
 mine.scanInfo:SetWidth(LEFT_W - 28)
 mine.scanInfo:SetWordWrap(false)
 
-local autoCheck = W.Check(mLeft, L["Scan auto à l'HV"])
-autoCheck:SetPoint("BOTTOMLEFT", 10, 8)
-autoCheck:SetScript("OnClick", function(self)
-  ns.db.settings.autoScan = self:GetChecked() and true or false
-end)
-autoCheck:SetScript("OnEnter", function(self)
-  W.Tooltip(self, { L["Scan automatique"], L["À chaque visite de l'hôtel des ventes, les prix des minerais, barres, pierres et gemmes sont relus (au plus une fois toutes les 10 min)."] })
-end)
-autoCheck:SetScript("OnLeave", W.HideTooltip)
 
 local mRight = W.Inset(minePanel, PAD + LEFT_W + 12, -2, RIGHT_W, CARD_H)
 
@@ -774,7 +765,6 @@ minePanel.Refresh = function()
 
   local last = ns.db.lastScan
   mine.scanInfo:SetText(last and (L["Dernier scan : "] .. ns.FormatAgo(last)) or L["Aucun scan : passe à l'HV"])
-  autoCheck:SetChecked(ns.db.settings.autoScan and true or false)
 
   for _, b in ipairs(mine.catButtons) do
     local on = mine.cat == b.key

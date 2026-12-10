@@ -106,14 +106,40 @@ function FrameMT:RegisterUnitEvent(e) self:RegisterEvent(e) end
 function FrameMT:UnregisterEvent(e) self.__events[e] = nil; if MOCK.events[e] then MOCK.events[e][self] = nil end end
 function FrameMT:SetScript(name, fn) self.__scripts[name] = fn end
 function FrameMT:GetScript(name) return self.__scripts[name] end
-function FrameMT:IsShown() return true end
-CreateFrame = function(kind, name)
-  local f = setmetatable({ __events = {}, __scripts = {} }, FrameMT)
+function FrameMT:IsShown() return not self.__hidden end
+function FrameMT:Show() self.__hidden = false end
+function FrameMT:Hide() self.__hidden = true end
+function FrameMT:SetShown(on) self.__hidden = not on end
+function FrameMT:SetText(t) self.__text = t end
+function FrameMT:GetText() return self.__text end
+function FrameMT:SetEnabled(on) self.__disabled = not on end
+function FrameMT:Enable() self.__disabled = false end
+function FrameMT:Disable() self.__disabled = true end
+function FrameMT:IsEnabled() return not self.__disabled end
+function FrameMT:GetParent() return self.__parent end
+function FrameMT:SetPoint(...) self.__point = { ... } end
+function FrameMT:GetPoint() return unpack(self.__point or {}) end
+-- clic de joueur : rien ne se passe sur un bouton grisé, comme en jeu
+function FrameMT:Click()
+  if self.__disabled or self.__hidden then return end
+  local fn = self.__scripts.OnClick
+  if fn then fn(self, "LeftButton") end
+end
+CreateFrame = function(kind, name, parent, template)
+  local f = setmetatable({ __events = {}, __scripts = {}, __kind = kind, __parent = parent, __template = template }, FrameMT)
   table.insert(MOCK.frames, f)
   if name then _G[name] = f end
   return f
 end
 UIParent = CreateFrame("Frame")
+GameTooltip = CreateFrame("GameTooltip", "GameTooltip", UIParent)
+-- fenêtre de l'HV de Blizzard (chargée à la demande en jeu) ; MOCK.noAHFrame = true pour l'enlever
+function MOCK.OpenAH()
+  if not MOCK.noAHFrame and not AuctionHouseFrame then
+    AuctionHouseFrame = CreateFrame("Frame", "AuctionHouseFrame", UIParent)
+  end
+  MOCK.FireEvent("AUCTION_HOUSE_SHOW")
+end
 
 function MOCK.FireEvent(e, ...)
   local set = MOCK.events[e]

@@ -37,7 +37,7 @@ check("secours Auctionator", p == 777 and src == "Auctionator", (p, src))
 p, src, _ = M.GetPrice(2770)
 check("manuel prioritaire sur Auctionator", p == 500 and src == "manuel", (p, src))
 
-# ------------------------------------------------------------------ scan complet
+# ------------------------------------------------------------------ bouton de l'HV + scan complet
 w, c = fresh()
 M = c.ns.Market
 ah(c, {
@@ -45,14 +45,31 @@ ah(c, {
     12360: [(1000000, 1)],                    # une seule unité -> 1000000
     10620: [(300, 3), (300, 2), (900, 50)],   # 300
 })
-c.fire("AUCTION_HOUSE_SHOW")
-w.run(1.5)
-check("pas de scan avant 2 s", not M.IsScanning())
-w.run(1)
-check("scan auto lancé", M.IsScanning(), M.Progress())
+check("pas de bouton avant l'HV", c.ns.AuctionButton.Get() is None)
+c.mock.OpenAH()
+w.run(10)
+check("aucun scan automatique à l'ouverture", not M.IsScanning() and len(c.mock.ahQueries) == 0, len(c.mock.ahQueries))
+btn = c.ns.AuctionButton.Get()
+check("bouton affiché à l'ouverture de l'HV", btn is not None and btn.IsShown(btn))
+check("bouton posé sur la fenêtre de l'HV", c.eval("MOCK.ns.AuctionButton.Get():GetParent() == AuctionHouseFrame"))
+check("bouton : texte avec le nombre d'objets", btn.GetText(btn) == "French Kiss : scanner 56 objets", btn.GetText(btn))
+check("bouton cliquable", btn.IsEnabled(btn))
+c.exec("FK_BTN1 = MOCK.ns.AuctionButton.Get()")
+btn.Click(btn)
+w.run(0.05)
+check("clic : scan lancé", M.IsScanning(), M.Progress())
+w.run(2)
+check("bouton : progression pendant le scan", btn.GetText(btn).startswith("Scan ") and not btn.IsEnabled(btn), btn.GetText(btn))
+n = len(c.mock.ahQueries)
+btn.Click(btn); w.run(0.5)
+check("second clic pendant le scan : ignoré", len(c.mock.ahQueries) <= n + 2 and M.Progress()[1] == 56, (n, len(c.mock.ahQueries)))
 w.run(60)
 check("scan terminé", not M.IsScanning(), M.Progress())
-check("une requête par objet", len(c.mock.ahQueries) == M.SCAN_COUNT, len(c.mock.ahQueries))
+check("une requête par objet suivi", len(c.mock.ahQueries) == M.SCAN_COUNT, len(c.mock.ahQueries))
+watched = set(c.eval("(function() local t = {} for _, k in ipairs(MOCK.ns.ITEM_ORDER) do t[MOCK.ns.ITEMS[k].id] = true end for _, it in ipairs(MOCK.ns.MINING) do t[it.id] = true end return t end)()").keys())
+asked = set(q.id for q in c.mock.ahQueries.values())
+check("seuls les objets concernés sont cherchés", asked == watched, asked ^ watched)
+check("bouton : revient à l'état prêt", btn.GetText(btn) == "French Kiss : scanner 56 objets" and btn.IsEnabled(btn), btn.GetText(btn))
 p = M.GetPrice(2770)[0]; check("prix cuivre = moyenne 5 moins chers", p == 150, p)
 p = M.GetPrice(12360)[0]; check("prix arcanite", p == 1000000, p)
 p = M.GetPrice(10620)[0]; check("prix thorium", p == 300, p)
@@ -61,16 +78,45 @@ done = [x for x in c.prints() if "scan terminé" in x]
 check("message de fin", len(done) == 1 and "3 prix sur 56" in done[0], done)
 check("lastScan enregistré", c.eval("MOCK.ns.db.lastScan") is not None)
 
-# réouverture tout de suite : pas de nouveau scan auto (10 min)
-c.fire("AUCTION_HOUSE_CLOSED"); c.fire("AUCTION_HOUSE_SHOW"); w.run(5)
-check("pas de rescan avant 10 min", len(c.mock.ahQueries) == M.SCAN_COUNT, len(c.mock.ahQueries))
+c.fire("AUCTION_HOUSE_CLOSED")
+check("bouton caché à la fermeture", not btn.IsShown(btn))
+btn.Click(btn); w.run(5)
+check("bouton caché : aucun scan", len(c.mock.ahQueries) == M.SCAN_COUNT, len(c.mock.ahQueries))
+c.mock.OpenAH(); w.run(5)
+check("réouverture : bouton réaffiché, un seul bouton", c.eval("MOCK.ns.AuctionButton.Get() == _G.FK_BTN1") and btn.IsShown(btn))
+check("réouverture : toujours pas de scan auto", len(c.mock.ahQueries) == M.SCAN_COUNT, len(c.mock.ahQueries))
+
+# anciens réglages du scan auto effacés de la sauvegarde
+w = World()
+c = w.add("Lenny")
+c.mock.roster = c.lua.table_from([c.lua.table_from({"name": "Lenny-WoWForever", "rankIndex": 1, "class": "WARRIOR", "online": True})])
+c.load(c.lua.table_from({"settings": c.lua.table_from({"autoScan": True, "autoScanEvery": 10})})); c.login(); w.run(6)
+check("réglages autoScan retirés de la sauvegarde", c.eval("MOCK.ns.db.settings.autoScan") is None and c.eval("MOCK.ns.db.settings.autoScanEvery") is None)
+c.exec("SlashCmdList.FRENCHKISS('aide')")
+helps = c.prints()
+check("/fk aide : commande scan présente, autoscan retirée", any("/fk scan" in x for x in helps) and not any("autoscan" in x for x in helps), [x for x in helps if "scan" in x])
+
+# client sans la fenêtre AuctionHouseFrame : bouton en haut de l'écran
+w, c = fresh()
+c.mock.noAHFrame = True
+c.mock.OpenAH(); w.run(1)
+btn = c.ns.AuctionButton.Get()
+check("sans AuctionHouseFrame : bouton sur UIParent", btn is not None and c.eval("MOCK.ns.AuctionButton.Get():GetParent() == UIParent") and btn.IsShown(btn))
+
+# client sans l'HV moderne : pas de bouton
+w, c = fresh()
+c.exec("C_AuctionHouse = nil")
+c.mock.OpenAH(); w.run(1)
+check("sans C_AuctionHouse : pas de bouton", c.ns.AuctionButton.Get() is None)
+errs = [x for x in c.prints() if x.startswith("ERROR")]
+check("aucune erreur Lua (bouton)", not errs, errs)
 
 # ------------------------------------------------------------------ délai dépassé + objet muet
 w, c = fresh()
 M = c.ns.Market
 ah(c, {2770: [(100, 5)], 2771: [(50, 5)]})
 c.mock.ahDrop[12360] = True
-c.fire("AUCTION_HOUSE_SHOW"); w.run(2.1)
+c.mock.OpenAH(); c.ns.Market.StartScan(); w.run(0.1)
 first = c.mock.ahQueries[1].id
 w.run(5)
 check("bloqué sur l'objet muet avant 6 s", M.IsScanning() and len(c.mock.ahQueries) == 1, (first, len(c.mock.ahQueries)))
@@ -84,7 +130,7 @@ check("prix étain lu", M.GetPrice(2771)[0] == 50)
 w, c = fresh()
 M = c.ns.Market
 c.mock.ahThrottled = True
-c.fire("AUCTION_HOUSE_SHOW"); w.run(5)
+c.mock.OpenAH(); M.StartScan(); w.run(5)
 check("attend quand l'HV limite", len(c.mock.ahQueries) == 0 and M.IsScanning(), len(c.mock.ahQueries))
 c.mock.ahThrottled = False
 c.fire("AUCTION_HOUSE_THROTTLED_SYSTEM_READY"); w.run(1.2)
@@ -101,7 +147,7 @@ check("aucune requête en double (événement + filet 1 s)", max(dup.values()) =
 # ------------------------------------------------------------------ fermeture en plein scan
 w, c = fresh()
 M = c.ns.Market
-c.fire("AUCTION_HOUSE_SHOW"); w.run(5)
+c.mock.OpenAH(); M.StartScan(); w.run(3)
 c.fire("AUCTION_HOUSE_CLOSED"); w.run(10)
 check("fermeture : scan arrêté", not M.IsScanning(), M.Progress())
 n = len(c.mock.ahQueries)
@@ -113,7 +159,7 @@ check("aucune erreur Lua", not errs, errs)
 # ------------------------------------------------------------------ recherche manuelle
 w, c = fresh()
 M = c.ns.Market
-c.fire("AUCTION_HOUSE_SHOW"); c.exec("MOCK.ns.db.settings.autoScan = false")
+c.mock.OpenAH()
 ah(c, {3858: [(400, 20)]})
 c.exec("C_AuctionHouse.SendSearchQuery(C_AuctionHouse.MakeItemKey(3858), {}, true)")
 w.run(1)

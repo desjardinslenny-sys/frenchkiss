@@ -204,8 +204,6 @@ local DEFAULTS = {
   ahCut = 0.05,         -- taxe de l'hôtel des ventes
   minimapAngle = 200,
   minimapHidden = false,
-  autoScan = true,      -- scanne les prix à chaque visite de l'HV
-  autoScanEvery = 10,   -- minutes minimum entre deux scans automatiques
   mineOverlay = true,   -- overlay de minage : s'affiche quand tu mines
 }
 
@@ -443,6 +441,8 @@ local function InitDB()
   for k, v in pairs(DEFAULTS) do
     if db.settings[k] == nil then db.settings[k] = v end
   end
+  -- réglages du scan automatique de l'HV, remplacé par un bouton en 0.7.2
+  db.settings.autoScan, db.settings.autoScanEvery = nil, nil
   db.chars = db.chars or {}
   db.prices = db.prices or {}
   db.durations = db.durations or {}
@@ -842,7 +842,6 @@ local function PrintHelp()
   print(L["  /fk pvp : Alterac (réputation) · /fk bases : timers des bases"])
   print(L["  /fk overlay on|off : cadre des timers en BG · /fk apercu : essai de l'overlay"])
   print(L["  /fk marques 3 250 : barème des marques · /fk alterac reset : efface l'historique"])
-  print(L["  /fk autoscan on|off : scan des prix à chaque visite de l'HV"])
   print(L["  /fk combat on|off · /fk rerolls on|off · /fk minimap"])
   print(L["  /fk oublier <nom> : retire un perso de la liste"])
   print(L["  /fk reset : efface les recharges du perso connecté"])
@@ -941,9 +940,6 @@ SlashCmdList.FRENCHKISS = function(msg)
     s.minimap.hide = not s.minimap.hide
     ns.Fire("MINIMAP_CHANGED")
     print(ns.PREFIX, s.minimap.hide and L["bouton de minicarte masqué."] or L["bouton de minicarte affiché."])
-  elseif cmd == "autoscan" then
-    s.autoScan = OnOff(larg, s.autoScan)
-    print(ns.PREFIX, s.autoScan and L["scan automatique des prix à chaque visite de l'HV."] or L["scan automatique désactivé (bouton « Scanner l'HV »)."])
   elseif cmd == "minage" then
     if larg == "reset" then
       ns.ResetMiningFarm()

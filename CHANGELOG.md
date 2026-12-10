@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.2 : bouton de scan à l'hôtel des ventes
+- Fin du scan automatique à chaque visite de l'HV : il se lançait tout seul et c'était la partie la plus fragile de l'add-on.
+- À la place, un bouton « French Kiss : scanner 56 objets » apparaît au-dessus de la fenêtre de l'hôtel des ventes quand tu l'ouvres. Un clic scanne seulement les objets suivis (crafts, minerais, barres, pierres, gemmes) ; le bouton affiche la progression et disparaît à la fermeture.
+- La case « Scan auto à l'HV » de l'onglet Minage et la commande `/fk autoscan` sont retirées. Le bouton « Scanner l'HV » de la fenêtre et `/fk scan` marchent toujours.
+
 ## 0.7.1 : corrections du calendrier
 - Les titres et descriptions trop longs ne sont plus coupés au milieu d'une lettre accentuée.
 - Le réglage `/fk officiers` du chef de guilde est maintenant transmis lors de la synchro : les membres absents ce jour-là acceptent bien les événements des nouveaux officiers.

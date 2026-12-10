@@ -18,6 +18,7 @@ Locale.lua
 Core.lua
 Widgets.lua
 Market.lua
+AuctionButton.lua
 Call.lua
 Comm.lua
 PvP.lua

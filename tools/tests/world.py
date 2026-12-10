@@ -4,7 +4,7 @@ from lupa import lua51
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ADDON = os.environ.get("FK_ADDON", os.path.dirname(os.path.dirname(HERE)))
-FILES = ["Locale.lua", "Core.lua", "Market.lua", "Comm.lua", "Guild.lua", "Calendar.lua"]
+FILES = ["Locale.lua", "Core.lua", "Widgets.lua", "Market.lua", "AuctionButton.lua", "Comm.lua", "Guild.lua", "Calendar.lua"]
 
 
 class World:
