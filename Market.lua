@@ -3,7 +3,8 @@
   Prix à l'hôtel des ventes et estimation des gains.
 
   Sources de prix, de la plus fiable à la moins fiable :
-    1. scan de l'add-on (bouton « Scanner l'HV ») ou prix saisi à la main :
+    1. scan de l'add-on (bouton French Kiss sur la fenêtre de l'HV, bouton
+       « Scanner l'HV » ou /fk scan) ou prix saisi à la main :
        on garde le plus récent des deux ;
     2. Auctionator, s'il est installé (dernier prix qu'il connaît).
 
@@ -342,14 +343,11 @@ FinishItem = function(itemID, listings)
   Next()
 end
 
-function M.StartScan(auto)
+function M.StartScan()
   if not M.CanScan() then return end
   wipe(queue)
   for _, id in ipairs(SCAN_LIST) do tinsert(queue, id) end
   total, found = #queue, 0
-  if auto then
-    print(ns.PREFIX, string.format(L["scan automatique des prix (%d objets, environ %d s)..."], total, math.ceil(total * 0.45)))
-  end
   ns.Fire("SCAN_PROGRESS")
   Next()
 end
@@ -382,16 +380,11 @@ local function ReadItem(itemKey)
 end
 
 ns.Listen("READY", function()
+  -- Plus de scan automatique : le bouton French Kiss posé sur la fenêtre de
+  -- l'HV (AuctionButton.lua) propose de lancer le scan des objets suivis.
   ns.OnEvent("AUCTION_HOUSE_SHOW", function()
     ahOpen = true
     ns.Fire("SCAN_PROGRESS")
-    local s, last = ns.db.settings, ns.db.lastScan
-    if s.autoScan and M.Supported() and (not last or time() - last >= s.autoScanEvery * 60) then
-      -- on laisse la fenêtre de l'HV s'ouvrir avant de lancer les recherches
-      C_Timer.After(2, function()
-        if ahOpen and not M.IsScanning() then M.StartScan(true) end
-      end)
-    end
   end)
   ns.OnEvent("AUCTION_HOUSE_CLOSED", function()
     ahOpen = false

@@ -67,7 +67,10 @@ Case « Appel pour tous les persos » en haut à droite.
 Gains : prix des 5 objets (clic pour saisir, clic droit pour effacer),
 marge par craft, gains par mois selon ta régularité.
 Minage : valeur des minerais, barres, pierres et gemmes de tous tes persos,
-butin de la session et depuis la dernière remise à zéro, scan auto à l'HV.
+butin de la session et depuis la dernière remise à zéro.
+Hôtel des ventes : à l'ouverture, un bouton « French Kiss : scanner 56 objets »
+apparaît au-dessus de la fenêtre. Un clic relit le prix des seuls objets
+suivis (crafts, minerais, barres, pierres, gemmes), environ 25 s.
 Filtre en haut de la liste : minerais, barres, rares, pierres, gemmes.
 Fonte : une petite icône de barre devant le prix = ce minerai rapporte plus
 fondu. Le bloc « Fonte » donne ce que ton stock rapporterait de plus.
@@ -105,7 +108,7 @@ COMMANDES (/fk, /frenchkiss ; /allo marche encore)
 /fk scan                   scanne les prix (hôtel des ventes ouvert)
 /fk prix arcanite 24,5     prix manuel (arcanite, cristal, thorium, raffine, sel)
 /fk son telephone|ready|alerte · /fk sonneries 6 · /fk rappel 15
-/fk combat on|off · /fk rerolls on|off · /fk minimap · /fk autoscan on|off
+/fk combat on|off · /fk rerolls on|off · /fk minimap
 /fk minage reset           remet le compteur de minage à zéro
 /fk minage overlay on|off  overlay de minage · /fk minage session : nouvelle session
 /fk overlay on|off · /fk apercu · /fk marques 3 250 · /fk alterac reset
